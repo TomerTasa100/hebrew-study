@@ -28,18 +28,24 @@ Upload your course material, write "teach me X", and get a study conversation in
 
 ## What it looks like
 
-Screenshots from a real conversation in Claude, on a sample lecture.
+Screenshots from a real conversation in Claude, on a sample lecture. The amber boxes mark what the skill did, and the arrows explain why (labels in Hebrew).
 
-**Opening a session:** a plan, the big picture, and then a guess question.
+**Opening a session:** the skill runs, a short plan, personalization, and the big picture first.
 
 <p align="center">
-  <img src="docs/images/session-start.png" alt="Session opening: request, plan and big picture" width="720">
+  <img src="docs/images/session-start.png" alt="Session opening, annotated" width="100%">
 </p>
 
-**Every step:** feedback on your answer, a short explanation, its source and one question.
+**Every step:** feedback without giving the answer away, an anchor to something you know, a source, and one question.
 
 <p align="center">
-  <img src="docs/images/session-chunk.png" alt="A session step: feedback, explanation, table, source and a question" width="720">
+  <img src="docs/images/session-chunk.png" alt="A session step, annotated" width="100%">
+</p>
+
+**A visual explanation:** a diagram of the mechanism, and the profile updating after you ask for drawings.
+
+<p align="center">
+  <img src="docs/images/session-visual.png" alt="A visual explanation, annotated" width="100%">
 </p>
 
 ## Highlights

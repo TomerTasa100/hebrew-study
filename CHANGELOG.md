@@ -12,7 +12,7 @@ All notable changes to this project are listed here.
 - PDFs that store Hebrew words left to right (such as browser-made PDFs) now extract in the right word order, with brackets, punctuation and English phrases in place. PDFs that store logical order are unchanged.
 
 ### Changed
-- README: real screenshots from Claude, a simpler banner, and a course folder guide.
+- README: annotated real screenshots from Claude (including a visual explanation), a simpler banner, and a course folder guide.
 
 ## [1.1.0] - 2026-12-20
 
