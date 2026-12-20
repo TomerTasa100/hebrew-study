@@ -119,10 +119,9 @@ prompts. Its questions use the masculine form; write yours in the learner's form
 
 ## Direction inside the hub
 
-The page sets `dir="rtl"` on every container, so a string that starts with an English token (an option like
-`` `RUNNING` ``) still renders right-to-left with the English isolated. The "start every line with a Hebrew word"
-rule is for markdown and the terminal, where direction is guessed from the first character; inside
-`content.json` prefer Hebrew-first phrasing for readability, but an English-only option is fine.
+The page sets `dir="rtl"` on every container, but every human-readable string still starts with a Hebrew word,
+options included: "המצב `RUNNING`", not "`RUNNING`"; "בערך 2000", not "2000". `build_hub.py` runs the same check
+as `scripts/check_hebrew.py` and refuses strings that break it. Mermaid labels in `diagram` fields are Hebrew-only.
 
 ## Required fields
 

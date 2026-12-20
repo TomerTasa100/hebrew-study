@@ -109,6 +109,12 @@ def main():
     with open(args.content, encoding="utf-8") as f:
         data = json.load(f)
     errors, warns = validate(data)
+    # every human-readable string starts with a Hebrew word (same rule as check_hebrew.py)
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from check_hebrew import check_json
+    heb = []
+    check_json(data, "content.json", heb)
+    errors += [h.replace("content.json ", "not Hebrew-first at ", 1) for h in heb]
     if errors:
         print("content.json problems:", file=sys.stderr)
         for e in errors:

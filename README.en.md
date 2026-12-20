@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.webp" alt="hebrew-study: a private tutor in Hebrew, from your own slides" width="100%">
+  <img src="docs/images/banner-v2.webp" alt="hebrew-study: a private tutor in Hebrew, from your own slides" width="100%">
 </p>
 
 <p align="center">
@@ -154,5 +154,11 @@ The skill sends nothing anywhere. The profile and logs are files that stay with 
 ## Contributing and license
 
 Found a bug or have an idea? Open an [issue](https://github.com/TomerTasa100/hebrew-study/issues). See the [CHANGELOG](CHANGELOG.md) for what changed in each version.
+
+Every line the tutor writes starts with a Hebrew word, so right-to-left text never flips. `check_hebrew.py` enforces it, and `build_hub.py` refuses to build a page that breaks it. Run it on any Hebrew file you change:
+
+```bash
+python3 skills/hebrew-study/scripts/check_hebrew.py README.md
+```
 
 [MIT](LICENSE) © Tomer Tasa

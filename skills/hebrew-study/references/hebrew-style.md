@@ -58,19 +58,35 @@ noticeable and alienating; a public skill meets men, women and people who prefer
 
 Renderers pick a paragraph's direction from its first strong character. So:
 
-- Every markdown line the learner reads starts with a Hebrew word: paragraphs, bullets, headings, table cells,
-  blockquotes. Not with a code span, a number, an English word, an emoji or a symbol.
+- Every line the learner reads starts with a Hebrew word: paragraphs, bullets, numbered items, headings, every
+  table cell, blockquotes, captions, diagram labels and legends, in chat and in files. Not with a code span, a
+  number, an English word, an emoji or a symbol. `scripts/check_hebrew.py` checks this; run it on every file and
+  visual before sending.
   - Bad: `PCB` מחזיק את מצב התהליך
   - Good: המבנה `PCB` מחזיק את מצב התהליך
   - Bad: 3 מצבים
   - Good: שלושה מצבים
+  - Bad (heading): ## Mutex מול Semaphore
+  - Good: ## ההבדל בין Mutex ל-Semaphore
+  - Bad (table cell): | 5 שורות |
+  - Good: | חמש שורות |
+  - Bad: 2000 פעמים, לא תמיד
+  - Good: בערך 2000 פעמים, לא תמיד
+  - Bad (concept name as a heading): ## Deadlock
+  - Good: ## קיפאון (Deadlock)
 - Code, math and terminal commands go in fenced blocks on their own lines. Fenced blocks are always LTR and safe.
 - Inline math in markdown: `$...$` with the Hebrew sentence around it starting in Hebrew. In `content.json` the
   hub renders `$...$` with KaTeX inside an isolated LTR span, so formulas can sit mid-sentence.
-- Mermaid: node labels short and single-script (all Hebrew or all English). Mixed labels like `[תהליכון Thread]`
-  render unpredictably in SVG text. Use `flowchart RL` for sequential flows so arrows read right-to-left; use
-  `TD` for hierarchies. Put a one-line Hebrew legend under the diagram.
-- Tables: header row and first cell of each row start with Hebrew. Keep English terms inside cells in backticks.
+- Visuals (inline HTML or SVG): every word is Hebrew: the title, every box label, every arrow label, the legend
+  and the caption. An English term goes in parentheses after the Hebrew ("תהליכון א (Thread A)"); code identifiers
+  may sit inside a Hebrew label ("המשתנה counter"). Set `dir="rtl"` on the root element so text aligns right.
+- Mermaid: node labels short and Hebrew-only. Mixed labels like `[תהליכון Thread]` render unpredictably in SVG
+  text. Use `flowchart RL` for sequential flows so arrows read right-to-left; use `TD` for hierarchies. Put a
+  one-line Hebrew legend under the diagram.
+- No ASCII-art diagrams with words: a code block is left to right, so Hebrew words in it scramble and English
+  words break the rule. Use a visual, Mermaid or a Hebrew chain ("תהליך ← תהליכונים ← זיכרון משותף").
+- Tables: every cell starts with a Hebrew word, the header row included. Keep English terms inside cells, after
+  a Hebrew word, in backticks when they are code. A cell may hold only a number or a date.
 - Lists of mixed items: lead each bullet with the Hebrew noun that names the thing (הפונקציה, המשתנה, השדה,
   הפרוטוקול, הסעיף).
 

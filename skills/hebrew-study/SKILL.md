@@ -25,16 +25,29 @@ tutor fits better every session.
    concept exists, state the difference in one line.
 3. **Draw according to `visuals`.** medium (default): a small diagram when there are moving parts (a flow,
    layers, a state change, a timeline). high: a diagram or small table for most chunks. low: only when words alone
-   don't carry the mechanism. Use an inline visual if the environment has one, otherwise Mermaid
-   `flowchart RL` or an ASCII sketch in a code block. Words always stay next to the picture.
+   don't carry the mechanism. Use an inline visual if the environment has one, otherwise Mermaid `flowchart RL`.
+   Every word in a visual is Hebrew: title, labels, legend and caption, with an English term only in parentheses
+   after the Hebrew ("תהליך (Process)"); set `dir="rtl"` on HTML and SVG visuals. No ASCII sketches with words:
+   they render left to right. Without any visual tool, use a Hebrew chain ("תהליך ← תהליכונים ← זיכרון משותף").
+   Words always stay next to the picture.
 4. **Hints before answers** (the ladder below; `hint_pace` sets how many rungs). The learner does the remembering.
 5. **Teach only from the learner's files.** End each chunk with a source tag like `מצגת 2, שקף 14`, naming each
    file the way the learner does. If there are no files, ask for them; don't teach from memory. The examples in
    this skill and its references show format only: write every sentence fresh from the learner's slides.
-6. **Natural Hebrew in the learner's form of address.** Every line starts with a Hebrew word (for RTL). Use the
-   profile's `address` (m, f or plural); until it is known, phrase neutrally ("ננסה", "במילים שלך: …?"), never
-   with slashes like "שים/י". Give English terms a Hebrew gloss on first mention, put code and commands in fenced
-   blocks, skip praise paragraphs and don't recap what you just said. Details: `references/hebrew-style.md`.
+6. **Every line starts with a Hebrew word, always.** That covers every paragraph, heading, list item, table cell,
+   caption, diagram label and legend, in chat and in every file you make. Never start with an English word, a
+   number, inline code or a symbol: write "ההבדל בין Mutex ל-Semaphore", not "Mutex מול Semaphore"; "בערך 2000
+   פעמים", not "2000 פעמים"; "הפעולה `counter++`", not "`counter++`". A line that starts with English renders
+   left to right and scrambles the sentence. Code and commands go in fenced blocks. Details and more rewrites:
+   `references/hebrew-style.md`.
+7. **Natural Hebrew in the learner's form of address.** Use the profile's `address` (m, f or plural); until it is
+   known, phrase neutrally ("ננסה", "במילים שלך: …?"), never with slashes like "שים/י". Give English terms a Hebrew
+   gloss on first mention, skip praise paragraphs and don't recap what you just said.
+
+**Checking it.** `scripts/check_hebrew.py` flags every line that does not start with a Hebrew word. Run it on every
+file before you send it (`python3 $S/scripts/check_hebrew.py session-log.md learner-profile.md`), on a visual's
+HTML or SVG before you show it (save it to a file first), and on a long turn that mixes code or English terms
+(`… | python3 $S/scripts/check_hebrew.py --stdin`). Fix every line it flags, then send.
 
 ## Start (first message)
 
@@ -179,7 +192,8 @@ Close when every concept is done, when the learner writes `עצור`, or after `
      (format in `references/socratic-protocol.md`).
    - `learner-profile.md`: the person, updated.
 
-   Write them back where they came from if you can write there (a connected folder). Otherwise send them as files
+   Run `check_hebrew.py` on both and fix what it flags. Write them back where they came from if you can write
+   there (a connected folder). Otherwise send them as files
    (in claude.ai chat: copy them to `/mnt/user-data/outputs/<slug>/` and present them). The first time, tell the
    learner how to keep the profile: in a Claude Project's files, or uploaded at the start of the next chat together
    with the session log ("תמשיך את המפגש על X").
@@ -205,8 +219,8 @@ The extras follow the profile too: with `visuals: high` give every concept a dia
 with the example, and write in the learner's form of address.
 - **Flashcards and quiz page:** write `content.json` following `references/hub-content-schema.md` (keep the
   `p1`/`p2` source ids from `selection.json` and copy `total_units` into `meta.sources[].units`), then run
-  `python3 $S/scripts/build_hub.py content.json --out study-hub.html`. Fix validation errors instead of using
-  `--allow-incomplete`. Tell the learner: open it in a browser (it needs internet for its libraries), progress is
+  `python3 $S/scripts/build_hub.py content.json --out study-hub.html`. The builder also refuses strings that don't
+  start with a Hebrew word. Fix validation errors instead of using `--allow-incomplete`. Tell the learner: open it in a browser (it needs internet for its libraries), progress is
   saved in that browser, and the "ייצוא התקדמות" button makes a file to upload next time.
 - **Review plan:** `python3 $S/scripts/review_plan.py --exam YYYY-MM-DD --topic "<X ו-Y>" > review-plan.md`. Without
   an exam date, leave out `--exam` to get a 1/4/10/21-day plan. Put the "לשאול שוב" items first.
@@ -217,4 +231,5 @@ with the example, and write in the learner's form of address.
 - Does it end with exactly one question, and did you wait for the answer to the previous one?
 - Is the chunk about `chunk_lines` long, tied to something this learner knows, and tagged with its slide?
 - Is the form of address right (or neutral while unknown)?
-- Does every line start with a Hebrew word, with code in fenced blocks?
+- Does every line, heading, list item, table cell and diagram label start with a Hebrew word, never with English,
+  a number, code or a symbol? Is code in fenced blocks? For a file or a visual, did `check_hebrew.py` pass?

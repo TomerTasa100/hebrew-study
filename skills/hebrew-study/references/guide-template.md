@@ -6,6 +6,9 @@ cites the slide or page it came from, so the learner can check and so you cannot
 content. Before writing, read `hebrew-style.md`, and follow the learner profile: their form of address, `visuals`
 (diagram density), `examples` (example before or after the rule) and `terms`. Target length: 600–1200 words per topic, plus diagrams and tables.
 
+Every heading, line and table cell of the guide starts with a Hebrew word, including concept names: "המנעול
+(Mutex)", not "Mutex". Run `scripts/check_hebrew.py guide.md` before sending it and fix whatever it flags.
+
 ## Self-check before you write
 
 Would this guide look different if the slides had been different? If you cannot point to the specific slide that
@@ -14,43 +17,43 @@ produced each section, you are writing a template, not a guide. Go back to `sele
 ## Structure (use these headings, in this order)
 
 ```markdown
-# <נושא X> ו-<נושא Y> — מדריך למידה
+# מדריך למידה: <נושא X בעברית> ו-<נושא Y בעברית>
 מקורות: מצגת 1 (שקפים 3–14), מצגת 2 (שקפים 1–9) · סוג חומר: מערכות / STEM / משפטים · רמה: <לפי שאלת הניחוש והפרופיל>
 
 ## התמונה הגדולה
-<3–5 sentences: what problem X and Y solve, how they relate, the one sentence to remember. Then one Mermaid
-diagram of the whole mechanism with a one-line legend under it.>
+<!-- 3-5 sentences: what problem X and Y solve, how they relate, the one sentence to remember. Then one Mermaid
+diagram of the whole mechanism (Hebrew-only labels) with a one-line Hebrew legend under it. -->
 
 ## מושגי מפתח (הגדרות קצרות לפני המכניזם)
-<3–6 terms, one line each: מונח (English) — הגדרה של שורה. Pre-training principle: names before mechanism.>
+<!-- 3-6 terms, one line each, Hebrew term first: "המנעול (Mutex): הגדרה של שורה". Names before mechanism. -->
 
-## <מושג 1>
-**אינטואיציה.** <plain-language explanation, one analogy at most>
-**הגדרה.** <the formal definition as the course states it, formulas in display math>
-**דוגמה.** <a worked example from the slides, or a dry run / trace table / case application>
-<optional Mermaid diagram directly under the paragraph it illustrates>
+## המושג: <שם המושג בעברית> (<English>)
+**אינטואיציה.** <!-- plain-language explanation, one analogy at most -->
+**הגדרה.** <!-- the formal definition as the course states it, formulas in display math -->
+**דוגמה.** <!-- a worked example from the slides, or a dry run / trace table / case application -->
+<!-- optional Mermaid diagram directly under the paragraph it illustrates -->
 > מקור: מצגת 1, שקף 7
 
-## <מושג 2> ...
+## המושג: <המושג הבא> ...
 
-## X מול Y — איפה מתבלבלים
-| היבט | X | Y |
+## ההבדל בין <X בעברית> ל-<Y בעברית>: איפה מתבלבלים
+| היבט | <X בעברית> | <Y בעברית> |
 |---|---|---|
-<4–8 rows: only the dimensions on which they are actually confused>
-<2–3 sentences on when to pick which>
+<!-- 4-8 rows, only the dimensions on which they are actually confused; every cell starts with a Hebrew word -->
+<!-- then 2-3 sentences on when to pick which -->
 
 ## מוקשים נפוצים
-### <trap title as a claim>
+### <כותרת המוקש, כטענה בעברית>
 - **הטענה השגויה:** ...
 - **מה נכון:** ...
 - **למה זה מבלבל:** ... · מקור: מצגת 2, שקף 11
-<3–6 traps, as bullets so the three lines do not merge into one paragraph. Sources of traps: a slide that says
+<!-- 3-6 traps, as bullets so the three lines do not merge into one paragraph. Sources of traps: a slide that says
 "שימו לב", a definition with a condition that is easy to drop, two slides that look identical but differ in one
-word, a formula whose variable is often confused, an example that violates the naive rule.>
+word, a formula whose variable is often confused, an example that violates the naive rule. -->
 
 ## איך ללמוד את זה (לא לקרוא שוב)
-<4 bullets: open the hub, do today's flashcards, take the stage-1 quiz, then explain concept 1 out loud to an
-empty chair. One sentence on why rereading feels good and does little.>
+<!-- 4 bullets: open the quiz page, do today's flashcards, take the stage-1 quiz, then explain concept 1 out loud
+to an empty chair. One sentence on why rereading feels good and does little. -->
 ```
 
 ## Diagrams

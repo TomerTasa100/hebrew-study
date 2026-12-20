@@ -2,6 +2,18 @@
 
 All notable changes to this project are listed here.
 
+## [1.3.0] - 2026-12-20
+
+### Added
+- `check_hebrew.py`: checks that every line starts with a Hebrew word, including headings, list items, table cells, captions, Mermaid labels, and the text and labels of HTML and SVG visuals. It reads Markdown, HTML, SVG and JSON files, or a reply from standard input.
+- `build_hub.py` refuses to build the quiz page if any question, option, card or label starts with English, a number or code.
+
+### Changed
+- The skill states the rule for every line the tutor writes, with examples for concept names, numbers and code, and runs the checker on the study guide, session log, learner profile and visuals.
+- Visuals are written in Hebrew only, with a Hebrew fallback when a diagram would need English labels.
+- The study guide template starts every heading in Hebrew.
+- README: a Hebrew banner title, Hebrew-first table cells and citations, and an explanation of the rule.
+
 ## [1.2.0] - 2026-12-20
 
 ### Added
