@@ -6,7 +6,7 @@
   <a href="https://github.com/TomerTasa100/hebrew-study/releases/latest"><img src="https://img.shields.io/github/v/release/TomerTasa100/hebrew-study?style=flat-square&color=333A9E&label=release" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/TomerTasa100/hebrew-study?style=flat-square&color=128C99" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Claude-skill%20%2B%20plugin-D97757?style=flat-square" alt="Claude skill and plugin">
-  <img src="https://img.shields.io/badge/lang-%D7%A2%D7%91%D7%A8%D7%99%D7%AA-F5A623?style=flat-square" alt="Hebrew">
+  <img src="https://img.shields.io/badge/lang-Hebrew-F5A623?style=flat-square" alt="Hebrew">
   <img src="https://img.shields.io/badge/python-3-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3">
 </p>
 
