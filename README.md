@@ -36,19 +36,19 @@
 **פתיחת המפגש**
 
 <p align="center">
-  <img src="docs/images/session-start.png" alt="פתיחת מפגש: הסקיל רץ, תוכנית קצרה, התאמה אישית ותמונה גדולה" width="100%">
+  <img src="docs/images/demo-start.png" alt="פתיחת מפגש: הסקיל רץ, תוכנית קצרה, התאמה אישית ותמונה גדולה" width="100%">
 </p>
 
 **כל צעד: משוב, הסבר, מקור ושאלה אחת**
 
 <p align="center">
-  <img src="docs/images/session-chunk.png" alt="צעד במפגש: משוב בלי לגלות, עוגן למשהו מוכר, מקור לכל הסבר ושאלה אחת בסוף" width="100%">
+  <img src="docs/images/demo-chunk.png" alt="צעד במפגש: משוב בלי לגלות, עוגן למשהו מוכר, מקור לכל הסבר ושאלה אחת בסוף" width="100%">
 </p>
 
 **הסבר ויזואלי**
 
 <p align="center">
-  <img src="docs/images/session-visual.png" alt="הסבר ויזואלי: תרשים של תהליך עם שני תהליכונים, והפרופיל מתעדכן אחרי בקשה לציור" width="100%">
+  <img src="docs/images/demo-visual.png" alt="הסבר ויזואלי: תרשים של תהליך עם שני תהליכונים, והפרופיל מתעדכן אחרי בקשה לציור" width="100%">
 </p>
 
 ## מה מיוחד בו

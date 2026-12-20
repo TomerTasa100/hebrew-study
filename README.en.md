@@ -33,19 +33,19 @@ Screenshots from a real conversation in Claude, on a sample lecture. The amber b
 **Opening a session:** the skill runs, a short plan, personalization, and the big picture first.
 
 <p align="center">
-  <img src="docs/images/session-start.png" alt="Session opening, annotated" width="100%">
+  <img src="docs/images/demo-start.png" alt="Session opening, annotated" width="100%">
 </p>
 
 **Every step:** feedback without giving the answer away, an anchor to something you know, a source, and one question.
 
 <p align="center">
-  <img src="docs/images/session-chunk.png" alt="A session step, annotated" width="100%">
+  <img src="docs/images/demo-chunk.png" alt="A session step, annotated" width="100%">
 </p>
 
 **A visual explanation:** a diagram of the mechanism, and the profile updating after you ask for drawings.
 
 <p align="center">
-  <img src="docs/images/session-visual.png" alt="A visual explanation, annotated" width="100%">
+  <img src="docs/images/demo-visual.png" alt="A visual explanation, annotated" width="100%">
 </p>
 
 ## Highlights
