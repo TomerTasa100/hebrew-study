@@ -65,7 +65,7 @@ Screenshots from a real conversation in Claude, on a sample lecture.
 One folder per course works best. The tutor tells what each file is from its file or folder name:
 
 ```
-Operating Systems/
+operating-systems/
 ├── lectures/     lecture-01.pdf, lecture-02.pptx ...
 ├── tirgul/       tirgul-01.pdf ...
 ├── exams/        exam-2024-moed-a.pdf, exam-2024-moed-a-solution.pdf

@@ -65,16 +65,16 @@
 
 ## תיקיית הקורס
 
-הכי טוב לעבוד עם תיקייה אחת לכל קורס. המורה מזהה לבד מה כל קובץ, לפי שם הקובץ או שם התיקייה:
+הכי טוב לעבוד עם תיקייה אחת לכל קורס. המורה מזהה לבד מה כל קובץ, לפי שם הקובץ או שם התיקייה, בעברית או באנגלית:
 
 </div>
 
 ```
-מערכות הפעלה/
-├── הרצאות/      lecture-01.pdf, lecture-02.pptx ...
-├── תרגולים/     tirgul-01.pdf ...
-├── מבחנים/      exam-2024-moed-a.pdf, exam-2024-moed-a-solution.pdf
-└── סיכומים/     (לא חובה)
+operating-systems/
+├── lectures/     lecture-01.pdf, lecture-02.pptx ...
+├── tirgul/       tirgul-01.pdf ...
+├── exams/        exam-2024-moed-a.pdf, exam-2024-moed-a-solution.pdf
+└── summaries/    (optional)
 ```
 
 <div dir="rtl">
