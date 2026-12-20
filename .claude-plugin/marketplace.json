@@ -1,0 +1,15 @@
+{
+  "name": "tomertasa",
+  "description": "Tomer Tasa's Claude plugins: a Hebrew study tutor that adapts to each learner",
+  "owner": {
+    "name": "Tomer Tasa",
+    "url": "https://github.com/TomerTasa100"
+  },
+  "plugins": [
+    {
+      "name": "hebrew-study",
+      "source": "./",
+      "description": "Hebrew study tutor that teaches from your slides and adapts to you over sessions"
+    }
+  ]
+}

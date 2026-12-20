@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --surface: #fffdf9;
+    --surface-2: #f0ece4;
+    --ink: #1d2127;
+    --muted: #5f6672;
+    --line: #e1dbcf;
+    --accent: #2c5878;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2ebf2;
+    --good: #2b7a4b;
+    --good-soft: #e5f2e9;
+    --bad: #b0412c;
+    --bad-soft: #f8e6e0;
+    --warn: #8f6210;
+    --warn-soft: #f5ecd6;
+    --code-bg: #ece6da;
+    --shadow: 0 1px 2px rgba(40, 32, 20, .06), 0 4px 14px rgba(40, 32, 20, .05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131519;
+      --surface: #1b1e23;
+      --surface-2: #22262c;
+      --ink: #e8e5de;
+      --muted: #a2a8b2;
+      --line: #2e333a;
+      --accent: #8fb8da;
+      --accent-ink: #10202c;
+      --accent-soft: #1d2a35;
+      --good: #7fc89c;
+      --good-soft: #17281e;
+      --bad: #ee917e;
+      --bad-soft: #321c18;
+      --warn: #e3b866;
+      --warn-soft: #2d2515;
+      --code-bg: #272b32;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 14px rgba(0, 0, 0, .25);
+    }
+  }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Heebo', system-ui, -apple-system, 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+  p { margin: 0 0 .6em; }
+  p:last-child { margin-bottom: 0; }
+  strong { font-weight: 700; }
+  a { color: var(--accent); }
+
+  /* Bidi discipline: Latin runs, code and math are isolated LTR islands inside RTL text. */
+  .ltr, code.ltr, .math { direction: ltr; unicode-bidi: isolate; }
+  code.ltr {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: .86em;
+    background: var(--code-bg);
+    padding: .08em .38em;
+    border-radius: 5px;
+    white-space: nowrap;
+  }
+  .math-display { display: block; text-align: center; margin: .5em 0; overflow-x: auto; overflow-y: hidden; }
+  .katex { direction: ltr; unicode-bidi: isolate; font-size: 1.05em; }
+  .katex-display { margin: .4em 0; }
+
+  /* Header */
+  .site-header { padding: 28px 0 14px; }
+  .eyebrow { color: var(--muted); font-size: .9rem; letter-spacing: .01em; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .site-title { font-size: clamp(1.6rem, 4.6vw, 2.3rem); font-weight: 800; line-height: 1.2; margin: 6px 0 10px; letter-spacing: -.01em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid var(--line); background: var(--surface);
+    border-radius: 999px; padding: 1px 10px; font-size: .84rem; color: var(--muted);
+  }
+  .chip-en { direction: ltr; unicode-bidi: isolate; font-size: .8rem; letter-spacing: .02em; }
+
+  /* Tabs */
+  .tabbar {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .tablist { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 6px 0; }
+  .tablist::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; border: 0; background: transparent; color: var(--muted);
+    font: inherit; font-size: .95rem; font-weight: 500;
+    padding: 6px 12px; border-radius: 8px; cursor: pointer; position: relative;
+  }
+  .tab:hover { color: var(--ink); background: var(--surface-2); }
+  .tab[aria-selected="true"] { color: var(--ink); font-weight: 700; background: var(--surface); box-shadow: inset 0 -2px 0 var(--accent); }
+  .tab:focus-visible, button:focus-visible, .flashcard:focus-visible, summary:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .tab .badge { font-size: .72rem; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0 6px; margin-inline-start: 4px; font-weight: 700; }
+
+  main { padding: 22px 0 64px; }
+  .panel[hidden] { display: none; }
+  .section-title { font-size: 1.25rem; font-weight: 700; margin: 0 0 12px; }
+  .section-sub { color: var(--muted); font-size: .95rem; margin: -6px 0 16px; }
+  .h-label { font-size: .78rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; margin-bottom: 4px; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+    padding: 18px; box-shadow: var(--shadow);
+  }
+  .stack > * + * { margin-top: 14px; }
+
+  .lead-block { border-inline-start: 4px solid var(--accent); padding: 14px 18px; background: var(--surface); border-radius: 4px 14px 14px 4px; box-shadow: var(--shadow); font-size: 1.08rem; }
+  [dir="rtl"] .lead-block { border-radius: 14px 4px 4px 14px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  @media (max-width: 560px) { .stats { grid-template-columns: 1fr; } }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .stat .k { font-size: .82rem; color: var(--muted); }
+  .stat .v { font-size: 1.6rem; font-weight: 800; line-height: 1.25; }
+  .stat .s { font-size: .82rem; color: var(--muted); }
+  .meter { height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+  .meter > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+  /* Buttons */
+  .btn {
+    font: inherit; font-size: .95rem; font-weight: 600; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    padding: 7px 14px; border-radius: 10px; line-height: 1.4;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn-ghost { background: transparent; }
+  .btn-danger { color: var(--bad); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Diagrams: always LTR containers */
+  .diagram { direction: ltr; margin: 14px 0 0; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; text-align: center; }
+  .diagram svg { max-width: 100%; height: auto; }
+  .diagram .nodeLabel, .diagram .edgeLabel, .diagram foreignObject div, .diagram foreignObject span, .diagram foreignObject p {
+    unicode-bidi: plaintext; font-family: 'Heebo', system-ui, sans-serif;
+  }
+  .diagram pre { text-align: left; font-size: .8rem; white-space: pre-wrap; color: var(--muted); margin: 0; }
+  .diagram-note { direction: rtl; font-size: .82rem; color: var(--muted); margin-bottom: 6px; }
+
+  /* Refs */
+  .refs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .ref-chip { font-size: .78rem; color: var(--muted); background: var(--surface-2); border-radius: 6px; padding: 1px 8px; }
+  .ref-chip::before { content: "מקור: "; opacity: .75; }
+
+  /* Concepts */
+  details.concept { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
+  details.concept > summary { list-style: none; cursor: pointer; padding: 14px 18px; display: flex; align-items: center; gap: 10px; }
+  details.concept > summary::-webkit-details-marker { display: none; }
+  details.concept > summary .name { font-size: 1.15rem; font-weight: 700; }
+  details.concept > summary .chev { margin-inline-start: auto; color: var(--muted); transition: transform .2s; }
+  details.concept[open] > summary .chev { transform: rotate(180deg); }
+  .concept-body { padding: 0 18px 18px; display: grid; gap: 10px; }
+  .facet { border-radius: 10px; padding: 10px 14px; background: var(--surface-2); }
+  .facet.intuition { background: var(--warn-soft); }
+  .facet.formal { background: var(--accent-soft); }
+
+  /* Contrast table */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow); }
+  table.contrast { border-collapse: collapse; width: 100%; min-width: 520px; font-size: .95rem; }
+  table.contrast th, table.contrast td { text-align: start; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  table.contrast thead th { background: var(--surface-2); font-weight: 700; position: sticky; top: 0; }
+  table.contrast tbody th { font-weight: 600; color: var(--muted); white-space: nowrap; }
+  table.contrast tbody tr:last-child > * { border-bottom: 0; }
+
+  /* Traps */
+  .trap h3 { font-size: 1.08rem; font-weight: 700; margin: 0 0 10px; }
+  .trap-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 620px) { .trap-grid { grid-template-columns: 1fr; } }
+  .wrong { background: var(--bad-soft); border-radius: 10px; padding: 10px 14px; }
+  .wrong .body { text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--bad) 55%, transparent); text-decoration-thickness: 1.5px; }
+  .wrong .h-label { color: var(--bad); }
+  .right { background: var(--good-soft); border-radius: 10px; padding: 10px 14px; }
+  .right .h-label { color: var(--good); }
+  .why { margin-top: 10px; padding: 0 2px; }
+
+  /* Flashcards */
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter { font: inherit; font-size: .88rem; border: 1px solid var(--line); background: var(--surface); color: var(--muted); padding: 3px 12px; border-radius: 999px; cursor: pointer; }
+  .filter[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .filter[aria-pressed="true"] .muted { color: inherit; opacity: .75; }
+  .filter:disabled { opacity: .45; cursor: not-allowed; }
+  .counts { font-size: .88rem; color: var(--muted); }
+  .flashcard {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow);
+    padding: 22px; min-height: 230px; cursor: pointer; display: flex; flex-direction: column; gap: 12px;
+  }
+  .fc-meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: .8rem; }
+  .tag { border-radius: 6px; padding: 0 8px; background: var(--surface-2); color: var(--muted); }
+  .tag.mastered { background: var(--good-soft); color: var(--good); font-weight: 700; }
+  .tag.early { background: var(--warn-soft); color: var(--warn); }
+  .tag.due { background: var(--accent-soft); color: var(--accent); }
+  .fc-front { font-size: 1.25rem; font-weight: 600; line-height: 1.55; }
+  .fc-back { border-top: 1px dashed var(--line); padding-top: 12px; animation: fade .25s ease; }
+  .fc-hint { margin-top: auto; font-size: .82rem; color: var(--muted); }
+  @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  .ratings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .rate { font: inherit; cursor: pointer; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .rate b { font-size: 1rem; }
+  .rate small { font-size: .76rem; color: var(--muted); }
+  .rate[data-g="again"] { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+  .rate[data-g="good"] { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
+  .rate:hover { background: var(--surface-2); }
+  .kbd { font-family: ui-monospace, Menlo, monospace; font-size: .72rem; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; direction: ltr; unicode-bidi: isolate; }
+
+  /* Quiz */
+  .stepper { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .step { font: inherit; text-align: start; cursor: pointer; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px 12px; color: var(--muted); }
+  .step b { display: block; color: var(--ink); font-size: 1rem; }
+  .step small { font-size: .76rem; }
+  .step[aria-current="step"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--accent-soft); }
+  .step:disabled { opacity: .45; cursor: not-allowed; }
+  .q-text { font-size: 1.15rem; font-weight: 600; }
+  .options { display: grid; gap: 8px; }
+  .option {
+    font: inherit; text-align: start; cursor: pointer; border: 1px solid var(--line); background: var(--surface);
+    color: var(--ink); border-radius: 12px; padding: 10px 14px; display: flex; gap: 10px; align-items: baseline;
+  }
+  .option:hover:not(:disabled) { border-color: var(--accent); }
+  .option:disabled { cursor: default; }
+  .option .letter { font-weight: 700; color: var(--muted); min-width: 1.2em; }
+  .option.is-right { background: var(--good-soft); border-color: var(--good); }
+  .option.is-wrong { background: var(--bad-soft); border-color: var(--bad); }
+  .option.locked { opacity: .6; }
+  .conf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .conf-btn { font: inherit; font-size: .88rem; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 12px; }
+  .conf-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .conf-need { font-size: .82rem; color: var(--warn); }
+  textarea.answer {
+    width: 100%; min-height: 110px; resize: vertical; font: inherit; font-size: 1rem; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; box-sizing: border-box;
+    unicode-bidi: plaintext;
+  }
+  .model { background: var(--accent-soft); border-radius: 12px; padding: 12px 14px; }
+  .verdict { font-weight: 700; }
+  .verdict.ok { color: var(--good); }
+  .verdict.no { color: var(--bad); }
+  .check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin-top: .3em; accent-color: var(--accent); flex: 0 0 auto; }
+  .calib { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface-2); }
+  .calib h4 { margin: 0 0 6px; font-size: .98rem; font-weight: 700; }
+  .calib ul { margin: 0; padding-inline-start: 20px; list-style: disc; }
+  .calib li { margin: 2px 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: .88rem; }
+
+  /* Progress table */
+  table.plain { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  table.plain th, table.plain td { text-align: start; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  table.plain th { color: var(--muted); font-weight: 600; }
+
+  .notice { border: 1px solid var(--warn); background: var(--warn-soft); color: var(--ink); border-radius: 12px; padding: 12px 16px; }
+  .fatal { border: 1px solid var(--bad); background: var(--bad-soft); border-radius: 14px; padding: 18px 20px; margin-top: 30px; }
+  .fatal h2 { margin: 0 0 6px; font-size: 1.2rem; font-weight: 800; }
+  .fatal pre { direction: ltr; text-align: left; white-space: pre-wrap; font-size: .8rem; margin: 8px 0 0; color: var(--muted); }
+
+  .toast {
+    position: fixed; inset-inline: 16px; bottom: 16px; margin: 0 auto; max-width: 420px; z-index: 50;
+    background: var(--ink); color: var(--bg); border-radius: 12px; padding: 10px 14px; font-size: .92rem;
+    box-shadow: 0 8px 30px rgba(0,0,0,.2); opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: none; }
+  footer { color: var(--muted); font-size: .8rem; padding: 0 0 30px; }
+</style>
+</head>
+<body>
+<header class="wrap site-header" id="site-header"></header>
+<nav class="tabbar" aria-label="ניווט ראשי">
+  <div class="wrap"><div class="tablist" role="tablist" id="tablist"></div></div>
+</nav>
+<main class="wrap" id="app">
+  <noscript><div class="fatal"><h2>צריך להפעיל JavaScript</h2><p>מרכז הלמידה הזה עובד רק כשהדפדפן מריץ סקריפטים.</p></div></noscript>
+</main>
+<footer class="wrap" id="footer"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="study-data" type="application/json">__STUDY_DATA__</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/contrib/auto-render.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.6.0/dist/mermaid.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var DAY = 86400000;
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var app = document.getElementById('app');
+
+  /* ---------- escaping and the tiny text renderer ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function count(s, ch) { return s.split(ch).length - 1; }
+  // Trim trailing punctuation/space and unbalanced closing brackets off a Latin run,
+  // so "(Process)" keeps its parentheses outside the LTR island and mirrors correctly.
+  function trimRun(r) {
+    var pairs = { ')': '(', ']': '[', '}': '{' };
+    var changed = true;
+    while (changed && r.length > 1) {
+      changed = false;
+      var c = r.charAt(r.length - 1);
+      if (/[\s.,:;!?'"\-]/.test(c)) { r = r.slice(0, -1); changed = true; continue; }
+      if (pairs[c] && count(r, pairs[c]) < count(r, c)) { r = r.slice(0, -1); changed = true; }
+    }
+    return r;
+  }
+  var LATIN = /[A-Za-z][\x20-\x7E]*/g;
+  function latin(s) {
+    var out = '', last = 0, m;
+    LATIN.lastIndex = 0;
+    while ((m = LATIN.exec(s))) {
+      var run = trimRun(m[0]);
+      out += esc(s.slice(last, m.index)) + '<span class="ltr" dir="ltr">' + esc(run) + '</span>';
+      last = m.index + run.length;
+      LATIN.lastIndex = last;
+    }
+    return out + esc(s.slice(last));
+  }
+  var TOKENS = /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|`[^`\n]+`)/g;
+  function textPart(s, st) {
+    var parts = s.split('**'), out = '';
+    for (var i = 0; i < parts.length; i++) {
+      if (i > 0) { out += st.bold ? '</strong>' : '<strong>'; st.bold = !st.bold; }
+      out += latin(parts[i]);
+    }
+    return out;
+  }
+  function tokenPart(t) {
+    if (t.slice(0, 2) === '$$') return '<span class="math math-display" dir="ltr">' + esc(t) + '</span>';
+    if (t.charAt(0) === '$') return '<span class="math" dir="ltr">' + esc(t) + '</span>';
+    return '<code class="ltr" dir="ltr">' + esc(t.slice(1, -1)) + '</code>';
+  }
+  // Inline: escape, **bold**, `code`, $math$ (left for KaTeX), Latin runs isolated as LTR.
+  function inline(raw) {
+    raw = raw == null ? '' : String(raw);
+    var out = '', last = 0, m, st = { bold: false };
+    TOKENS.lastIndex = 0;
+    while ((m = TOKENS.exec(raw))) {
+      out += textPart(raw.slice(last, m.index), st) + tokenPart(m[0]);
+      last = TOKENS.lastIndex;
+    }
+    out += textPart(raw.slice(last), st);
+    if (st.bold) out += '</strong>';
+    return out;
+  }
+  // Block: \n becomes a paragraph break (newlines inside $$...$$ are kept as spaces).
+  function block(raw) {
+    raw = raw == null ? '' : String(raw);
+    raw = raw.replace(/\$\$[\s\S]+?\$\$/g, function (m) { return m.replace(/\n/g, ' '); });
+    return raw.split(/\n+/).filter(function (p) { return p.trim(); })
+      .map(function (p) { return '<p>' + inline(p) + '</p>'; }).join('');
+  }
+  function math(root) {
+    if (!root || typeof window.renderMathInElement !== 'function') return;
+    try {
+      window.renderMathInElement(root, {
+        delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
+        throwOnError: false,
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option']
+      });
+    } catch (e) { /* leave raw TeX visible */ }
+  }
+
+  /* ---------- fatal error ---------- */
+  function fatal(title, detail) {
+    var tl = document.getElementById('tablist');
+    if (tl) tl.parentNode.parentNode.style.display = 'none';
+    app.innerHTML = '<div class="fatal" role="alert"><h2>' + esc(title) + '</h2>' +
+      '<p>מרכז הלמידה לא הצליח לקרוא את חומר הלימוד שמוטמע בקובץ. כדאי לבנות את הקובץ מחדש מתוך <code class="ltr" dir="ltr">content.json</code>.</p>' +
+      (detail ? '<pre>' + esc(detail) + '</pre>' : '') + '</div>';
+  }
+
+  /* ---------- load data ---------- */
+  var D;
+  try {
+    var rawData = document.getElementById('study-data').textContent || '';
+    if (rawData.trim() === '__STUDY' + '_DATA__' || !rawData.trim()) {
+      fatal('הקובץ עדיין לא נבנה', 'The template has no study data injected yet.');
+      return;
+    }
+    rawData = rawData.replace(/<\\!--/g, '<!--');
+    D = JSON.parse(rawData);
+    if (!D || typeof D !== 'object' || !D.meta || !D.meta.id) throw new Error('meta.id is missing');
+  } catch (e) {
+    fatal('שגיאה בטעינת חומר הלימוד', String(e && e.message || e));
+    return;
+  }
+  ['concepts', 'cards', 'quiz', 'traps', 'feynman'].forEach(function (k) { if (!Array.isArray(D[k])) D[k] = []; });
+  D.mental_model = D.mental_model || {};
+  D.meta.sources = D.meta.sources || [];
+  D.meta.topics = D.meta.topics || [];
+  var SRC = {};
+  D.meta.sources.forEach(function (s) { SRC[s.id] = s; });
+  var CONCEPT = {};
+  D.concepts.forEach(function (c) { CONCEPT[c.id] = c; });
+
+  /* ---------- persistence (localStorage with in-memory fallback) ---------- */
+  var KEY = 'hebrew-study:' + D.meta.id;
+  var storageOK = true;
+  function blank() { return { v: 1, cards: {}, quiz: {}, feynman: {}, ui: {} }; }
+  function load() {
+    var s = blank();
+    try {
+      var txt = window.localStorage.getItem(KEY);
+      if (txt) {
+        var o = JSON.parse(txt);
+        ['cards', 'quiz', 'feynman', 'ui'].forEach(function (k) { if (o && o[k] && typeof o[k] === 'object') s[k] = o[k]; });
+      }
+    } catch (e) { storageOK = false; }
+    return s;
+  }
+  var S = load();
+  function save() {
+    try { window.localStorage.setItem(KEY, JSON.stringify(S)); storageOK = true; }
+    catch (e) { storageOK = false; }
+  }
+
+  /* ---------- small helpers ---------- */
+  function dayKey(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function fmtDate(iso) {
+    try { return new Date(iso).toLocaleString('he-IL', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); }
+    catch (e) { return iso; }
+  }
+  function fmtSpan(days) {
+    if (days < 1) { var h = Math.max(1, Math.round(days * 24)); return h === 1 ? 'שעה' : h === 2 ? 'שעתיים' : h + ' שעות'; }
+    if (days < 1.5) return 'יום';
+    if (days < 30) { var d = Math.round(days); return d === 2 ? 'יומיים' : d + ' ימים'; }
+    if (days < 365) { var mo = Math.round(days / 30); return mo === 1 ? 'חודש' : mo === 2 ? 'חודשיים' : mo + ' חודשים'; }
+    return 'שנה';
+  }
+  function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+  function frac(a, b) { return '<span class="ltr" dir="ltr">' + a + ' / ' + b + '</span>'; }
+  function refs(list) {
+    if (!list || !list.length) return '';
+    return '<div class="refs">' + list.map(function (r) {
+      var s = SRC[r.source];
+      var label = s ? (s.label + ', ' + (s.unit_label || '') + ' ' + r.unit) : (r.source + ' ' + r.unit);
+      return '<span class="ref-chip" title="' + esc(s && s.file || '') + '">' + inline(label) + '</span>';
+    }).join('') + '</div>';
+  }
+  var toastTimer;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.innerHTML = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+
+  /* ---------- Mermaid ---------- */
+  var hasMermaid = typeof window.mermaid !== 'undefined';
+  var mmdSeq = 0;
+  function isDark() { return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; }
+  function initMermaid() {
+    if (!hasMermaid) return;
+    window.mermaid.initialize({
+      startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'neutral',
+      fontFamily: 'Heebo, system-ui, sans-serif', flowchart: { htmlLabels: true, curve: 'basis' }
+    });
+  }
+  function diagram(src) {
+    if (!src) return '';
+    return '<figure class="diagram" dir="ltr"><div class="mmd" data-src="' + esc(src) + '"></div></figure>';
+  }
+  var mmdQueue = Promise.resolve();
+  function renderDiagrams(root) {
+    var els = $$('.mmd:not([data-done])', root || document);
+    els.forEach(function (el) {
+      el.setAttribute('data-done', '1');
+      var src = el.getAttribute('data-src');
+      if (!hasMermaid) {
+        el.innerHTML = '<div class="diagram-note">ספריית התרשימים לא נטענה (אין חיבור לרשת?). זה מקור התרשים:</div><pre>' + esc(src) + '</pre>';
+        return;
+      }
+      mmdQueue = mmdQueue.then(function () {
+        var id = 'mmd-' + (++mmdSeq);
+        return window.mermaid.render(id, src).then(function (r) {
+          el.innerHTML = r.svg;
+        }).catch(function (err) {
+          var stray = document.getElementById('d' + id); if (stray) stray.remove();
+          var stray2 = document.getElementById(id); if (stray2 && !el.contains(stray2)) stray2.remove();
+          el.innerHTML = '<div class="diagram-note">לא הצלחנו לצייר את התרשים. זה המקור שלו:</div><pre>' + esc(src) + '</pre>';
+          if (window.console) console.warn('Mermaid error', err);
+        });
+      });
+    });
+  }
+  function rerenderAllDiagrams() {
+    initMermaid();
+    $$('.mmd[data-done]').forEach(function (el) { el.removeAttribute('data-done'); el.innerHTML = ''; });
+    renderDiagrams(document);
+  }
+
+  /* ---------- FSRS-inspired scheduler ----------
+     A deliberate simplification of FSRS, not the real algorithm. Each card keeps
+     {difficulty 1-10, stability in days, due ISO, reps, lapses, correct_days[]}.
+     The last review time is derived as due - stability (the interval equals stability). */
+  var INIT_S = { again: 0.4, hard: 1, good: 3, easy: 7 };
+  var INIT_D = { again: 8, hard: 6.5, good: 5, easy: 3.5 };
+  var G_LABEL = { again: 'שוב', hard: 'קשה', good: 'טוב', easy: 'קל' };
+  var GRADES = ['again', 'hard', 'good', 'easy'];
+  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function schedule(prev, g, now) {
+    var s = prev ? JSON.parse(JSON.stringify(prev)) : { difficulty: 0, stability: 0, due: null, reps: 0, lapses: 0, correct_days: [] };
+    if (!Array.isArray(s.correct_days)) s.correct_days = [];
+    if (!prev || !prev.reps) {
+      s.stability = INIT_S[g];
+      s.difficulty = INIT_D[g];
+    } else {
+      var S0 = s.stability, D0 = s.difficulty;
+      if (g === 'again') { s.stability = Math.max(0.3, S0 * 0.3); s.difficulty = D0 + 1.2; s.lapses = (s.lapses || 0) + 1; }
+      else if (g === 'hard') { s.stability = S0 * 1.2; s.difficulty = D0 + 0.4; }
+      else if (g === 'good') { s.stability = S0 * (1.6 + (10 - D0) * 0.14); }
+      else { s.stability = S0 * (2.4 + (10 - D0) * 0.2); s.difficulty = D0 - 0.6; }
+    }
+    s.difficulty = r2(clamp(s.difficulty, 1, 10));
+    s.stability = r2(Math.min(365, s.stability));
+    s.due = new Date(now.getTime() + s.stability * DAY).toISOString();
+    s.reps = (s.reps || 0) + 1;
+    if (g === 'good' || g === 'easy') {
+      var k = dayKey(now);
+      if (s.correct_days.indexOf(k) < 0) s.correct_days.push(k);
+    }
+    return s;
+  }
+  // Retrievability R = (1 + t / (9 S))^-1, t = days since last review.
+  function retrievability(s, now) {
+    if (!s || !s.reps) return 0;
+    var last = new Date(s.due).getTime() - s.stability * DAY;
+    var t = Math.max(0, (now.getTime() - last) / DAY);
+    return 1 / (1 + t / (9 * s.stability));
+  }
+  function isMastered(s) {
+    if (!s || !s.correct_days) return false;
+    var u = {}; s.correct_days.forEach(function (d) { u[d] = 1; });
+    return Object.keys(u).length >= 3;
+  }
+  function cardStatus(c, now) {
+    var s = S.cards[c.id];
+    if (!s || !s.reps) return 'new';
+    return new Date(s.due).getTime() <= now.getTime() ? 'due' : 'later';
+  }
+  function cardCounts() {
+    var now = new Date(), endOfDay = new Date(now); endOfDay.setHours(23, 59, 59, 999);
+    var o = { due: 0, dueToday: 0, nw: 0, later: 0, mastered: 0 };
+    D.cards.forEach(function (c) {
+      var st = cardStatus(c, now), s = S.cards[c.id];
+      if (st === 'due') o.due++; else if (st === 'new') o.nw++; else o.later++;
+      if (st === 'due' || (st === 'later' && new Date(s.due) <= endOfDay)) o.dueToday++;
+      if (isMastered(s)) o.mastered++;
+    });
+    return o;
+  }
+
+  /* ---------- quiz stats ---------- */
+  function lastAttempt(qid) { var a = S.quiz[qid]; return a && a.length ? a[a.length - 1] : null; }
+  function calibration() {
+    var hcw = [], lcr = [];
+    D.quiz.forEach(function (q) {
+      var l = lastAttempt(q.id); if (!l) return;
+      if (l.confidence >= 3 && !l.correct) hcw.push(q.id);
+      if (l.confidence <= 2 && l.correct) lcr.push(q.id);
+    });
+    return { hcw: hcw, lcr: lcr };
+  }
+  function quizDone() { return D.quiz.filter(function (q) { return lastAttempt(q.id); }).length; }
+  var QBY = {}; D.quiz.forEach(function (q) { QBY[q.id] = q; });
+
+  /* ---------- layout: header, tabs, panels ---------- */
+  var TABS = [
+    { id: 'overview', label: 'סקירה' },
+    { id: 'concepts', label: 'מושגים' },
+    { id: 'contrast', label: 'השוואה' },
+    { id: 'traps', label: 'מוקשים' },
+    { id: 'cards', label: 'כרטיסיות' },
+    { id: 'quiz', label: 'חידון' },
+    { id: 'feynman', label: 'הסבר בחזרה' },
+    { id: 'progress', label: 'התקדמות' }
+  ];
+
+  function renderHeader() {
+    var m = D.meta, bits = [];
+    if (m.course) bits.push('<span>' + inline(m.course) + '</span>');
+    if (m.generated) bits.push('<span>עודכן ' + esc(m.generated) + '</span>');
+    if (m.exam_date) {
+      var days = Math.ceil((new Date(m.exam_date + 'T09:00:00').getTime() - Date.now()) / DAY);
+      if (!isNaN(days)) bits.push('<span>' + (days > 0 ? 'עוד ' + days + ' ימים למבחן' : days === 0 ? 'המבחן היום' : 'המבחן עבר') + '</span>');
+    }
+    $('#site-header').innerHTML =
+      '<div class="eyebrow">' + bits.join('<span aria-hidden="true">·</span>') + '</div>' +
+      '<h1 class="site-title">' + inline(m.title || '') + '</h1>' +
+      '<div class="chips">' + m.topics.map(function (t) { return '<span class="chip"><span>' + inline(t) + '</span></span>'; }).join('') + '</div>';
+  }
+
+  function renderTabs() {
+    var tl = $('#tablist');
+    tl.innerHTML = TABS.map(function (t) {
+      return '<button class="tab" role="tab" id="tab-' + t.id + '" aria-controls="panel-' + t.id + '" aria-selected="false" tabindex="-1" data-tab="' + t.id + '">' +
+        esc(t.label) + (t.id === 'cards' ? '<span class="badge" id="due-badge" hidden></span>' : '') + '</button>';
+    }).join('');
+    app.innerHTML = TABS.map(function (t) {
+      return '<section class="panel" role="tabpanel" id="panel-' + t.id + '" aria-labelledby="tab-' + t.id + '" tabindex="0" hidden></section>';
+    }).join('');
+    tl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-tab]'); if (b) selectTab(b.getAttribute('data-tab'), true);
+    });
+    tl.addEventListener('keydown', function (e) {
+      var i = TABS.findIndex(function (t) { return t.id === current; });
+      var n = null;
+      // RTL: the visually-next tab sits to the left.
+      if (e.key === 'ArrowLeft') n = (i + 1) % TABS.length;
+      else if (e.key === 'ArrowRight') n = (i - 1 + TABS.length) % TABS.length;
+      else if (e.key === 'Home') n = 0;
+      else if (e.key === 'End') n = TABS.length - 1;
+      if (n !== null) { e.preventDefault(); selectTab(TABS[n].id, true); }
+    });
+  }
+
+  var current = null;
+  var rendered = {};
+  function selectTab(id, focus) {
+    if (!TABS.some(function (t) { return t.id === id; })) id = 'overview';
+    current = id;
+    TABS.forEach(function (t) {
+      var b = $('#tab-' + t.id), p = $('#panel-' + t.id), on = t.id === id;
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.tabIndex = on ? 0 : -1;
+      p.hidden = !on;
+    });
+    if (focus) { var tb = $('#tab-' + id); tb.focus(); tb.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
+    var p = $('#panel-' + id);
+    if (!rendered[id] || DYNAMIC[id]) { RENDER[id](p); rendered[id] = true; }
+    if (id === 'overview') renderOverviewStats();
+    S.ui.tab = id; save();
+  }
+  var DYNAMIC = { cards: false, quiz: false, progress: true };
+
+  function updateBadge() {
+    var b = $('#due-badge'); if (!b) return;
+    var c = cardCounts();
+    b.textContent = c.due; b.hidden = !c.due;
+  }
+
+  /* ---------- 1. overview ---------- */
+  function renderOverview(p) {
+    var mm = D.mental_model;
+    p.innerHTML =
+      '<div class="stack">' +
+      '<div><h2 class="section-title">המצב שלי</h2><div class="stats" id="ov-stats"></div></div>' +
+      '<div><h2 class="section-title">בשורה התחתונה</h2><div class="lead-block">' + block(mm.tldr) + '</div></div>' +
+      (mm.connections ? '<div><h2 class="section-title">איך הכול מתחבר</h2><div class="card">' + block(mm.connections) + '</div></div>' : '') +
+      (mm.diagram ? '<div><h2 class="section-title">מפת המושגים</h2>' + diagram(mm.diagram) + '</div>' : '') +
+      '<div class="btn-row"><button class="btn btn-primary" data-go="cards">להתחיל חזרה על כרטיסיות</button><button class="btn" data-go="quiz">לחידון</button><button class="btn btn-ghost" data-go="concepts">לעבור על המושגים</button></div>' +
+      '</div>';
+    p.addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) selectTab(b.getAttribute('data-go'), true); });
+    math(p);
+    renderDiagrams(p);
+  }
+  function renderOverviewStats() {
+    var el = $('#ov-stats'); if (!el) return;
+    var c = cardCounts(), done = quizDone(), total = D.cards.length;
+    var mastery = pct(c.mastered, total);
+    el.innerHTML =
+      '<div class="stat"><div class="k">כרטיסיות לחזרה היום</div><div class="v">' + c.dueToday + '</div><div class="s">ועוד ' + c.nw + ' חדשות שטרם נלמדו</div></div>' +
+      '<div class="stat"><div class="k">שאלות חידון שנענו</div><div class="v">' + frac(done, D.quiz.length) + '</div><div class="meter"><span style="width:' + pct(done, D.quiz.length) + '%"></span></div></div>' +
+      '<div class="stat"><div class="k">שליטה</div><div class="v">' + mastery + '%</div><div class="s">' + c.mastered + ' מתוך ' + total + ' כרטיסיות נענו נכון בשלושה ימים שונים</div></div>';
+  }
+
+  /* ---------- 2. concepts ---------- */
+  function renderConcepts(p) {
+    p.innerHTML = '<h2 class="section-title">מושגים</h2><p class="section-sub">לכל מושג שלוש זוויות: איך לחשוב עליו, איך מגדירים אותו, ואיך הוא נראה בפועל.</p>' +
+      '<div class="stack">' + D.concepts.map(function (c, i) {
+        return '<details class="concept" id="concept-' + esc(c.id) + '"' + (i === 0 ? ' open' : '') + '>' +
+          '<summary><span class="name">' + inline(c.name) + '</span>' + (c.name_en ? '<span class="chip chip-en" dir="ltr">' + esc(c.name_en) + '</span>' : '') +
+          '<span class="chev" aria-hidden="true">&#9662;</span></summary>' +
+          '<div class="concept-body">' +
+          (c.intuition ? '<div class="facet intuition"><div class="h-label">אינטואיציה</div>' + block(c.intuition) + '</div>' : '') +
+          (c.formal ? '<div class="facet formal"><div class="h-label">הגדרה</div>' + block(c.formal) + '</div>' : '') +
+          (c.example ? '<div class="facet example"><div class="h-label">דוגמה</div>' + block(c.example) + '</div>' : '') +
+          diagram(c.diagram) + refs(c.refs) +
+          '</div></details>';
+      }).join('') + '</div>';
+    math(p);
+    renderDiagrams(p);
+  }
+
+  /* ---------- 3. contrast ---------- */
+  function renderContrast(p) {
+    var t = D.contrast;
+    if (!t || !t.headers || !t.rows) { p.innerHTML = '<p class="muted">אין טבלת השוואה לנושא הזה.</p>'; return; }
+    p.innerHTML = '<h2 class="section-title">השוואה</h2><p class="section-sub">קראו שורה-שורה: כל שורה היא שאלה שאפשר לשאול במבחן.</p>' +
+      '<div class="table-scroll"><table class="contrast"><thead><tr>' +
+      t.headers.map(function (h) { return '<th scope="col">' + inline(h) + '</th>'; }).join('') +
+      '</tr></thead><tbody>' +
+      t.rows.map(function (r) {
+        return '<tr>' + r.map(function (cell, i) { return i === 0 ? '<th scope="row">' + inline(cell) + '</th>' : '<td>' + inline(cell) + '</td>'; }).join('') + '</tr>';
+      }).join('') + '</tbody></table></div>';
+    math(p);
+  }
+
+  /* ---------- 4. traps ---------- */
+  function renderTraps(p) {
+    p.innerHTML = '<h2 class="section-title">מוקשים</h2><p class="section-sub">טעויות שנשמעות נכון. הן בדיוק מה ששאלות מבחן מנסות לתפוס.</p>' +
+      '<div class="stack">' + D.traps.map(function (t) {
+        return '<article class="card trap" id="trap-' + esc(t.id) + '"><h3>' + inline(t.title) + '</h3>' +
+          '<div class="trap-grid"><div class="wrong"><div class="h-label">הטעות</div><div class="body">' + block(t.wrong) + '</div></div>' +
+          '<div class="right"><div class="h-label">הנכון</div>' + block(t.right) + '</div></div>' +
+          (t.why ? '<div class="why"><div class="h-label">למה</div>' + block(t.why) + '</div>' : '') +
+          refs(t.refs) + '</article>';
+      }).join('') + '</div>';
+    math(p);
+  }
+
+  /* ---------- 5. flashcards ---------- */
+  var TYPE_LABEL = { definition: 'הגדרה', why: 'למה', apply: 'יישום', compare: 'השוואה' };
+  var fc = { filter: 'all', queue: [], idx: 0, flipped: false, session: null, finished: false, lastMsg: '' };
+  function newSession() { return { count: 0, by: { again: 0, hard: 0, good: 0, easy: 0 }, mastered: [] }; }
+  function buildQueue() {
+    var now = new Date();
+    var list = D.cards.filter(function (c) { return fc.filter === 'all' || c.type === fc.filter; });
+    var due = [], nw = [], later = [];
+    list.forEach(function (c) {
+      var st = cardStatus(c, now);
+      (st === 'due' ? due : st === 'new' ? nw : later).push(c);
+    });
+    due.sort(function (a, b) { return retrievability(S.cards[a.id], now) - retrievability(S.cards[b.id], now); });
+    later.sort(function (a, b) { return new Date(S.cards[a.id].due) - new Date(S.cards[b.id].due); });
+    fc.queue = due.map(function (c) { return { id: c.id, kind: 'due' }; })
+      .concat(nw.map(function (c) { return { id: c.id, kind: 'new' }; }))
+      .concat(later.map(function (c) { return { id: c.id, kind: 'early' }; }));
+    fc.idx = 0; fc.flipped = false;
+    fc.counts = { due: due.length, nw: nw.length, later: later.length };
+  }
+  var CARD = {}; D.cards.forEach(function (c) { CARD[c.id] = c; });
+
+  function renderCards(p) {
+    if (!fc.session) { fc.session = newSession(); buildQueue(); }
+    var types = ['all', 'definition', 'why', 'apply', 'compare'];
+    var nowC = new Date(), live = { due: 0, nw: 0, later: 0 };
+    D.cards.forEach(function (c) {
+      if (fc.filter !== 'all' && c.type !== fc.filter) return;
+      var st = cardStatus(c, nowC); live[st === 'due' ? 'due' : st === 'new' ? 'nw' : 'later']++;
+    });
+    var head = '<h2 class="section-title">כרטיסיות</h2>' +
+      '<div class="flex flex-wrap items-center justify-between gap-2 mb-3">' +
+      '<div class="filters" role="group" aria-label="סינון לפי סוג">' + types.map(function (t) {
+        var n = t === 'all' ? D.cards.length : D.cards.filter(function (c) { return c.type === t; }).length;
+        return '<button class="filter" data-filter="' + t + '" aria-pressed="' + (fc.filter === t) + '"' + (n ? '' : ' disabled') + '>' + (t === 'all' ? 'הכול' : TYPE_LABEL[t]) + ' <span class="muted">' + n + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="counts">לחזרה עכשיו ' + live.due + ' · חדשות ' + live.nw + ' · עוד לא הגיע מועדן ' + live.later + '</div></div>';
+
+    if (fc.finished || fc.idx >= fc.queue.length) { p.innerHTML = head + summaryHTML(); bindCards(p); math(p); return; }
+
+    var item = fc.queue[fc.idx], c = CARD[item.id], s = S.cards[c.id];
+    var now = new Date();
+    var tags = '<span class="tag">' + esc(TYPE_LABEL[c.type] || c.type || '') + '</span>';
+    if (c.concept && CONCEPT[c.concept]) tags += '<span class="tag">' + inline(CONCEPT[c.concept].name) + '</span>';
+    if (item.kind === 'due') tags += '<span class="tag due">לחזרה</span>';
+    if (item.kind === 'new') tags += '<span class="tag due">חדשה</span>';
+    if (item.kind === 'early') tags += '<span class="tag early">חזרה מוקדמת · מתוכננת ל־' + esc(fmtDate(s.due)) + '</span>';
+    if (isMastered(s)) tags += '<span class="tag mastered">נשלט</span>';
+
+    var earlyNote = (item.kind === 'early' && (fc.idx === 0 || fc.queue[fc.idx - 1].kind !== 'early'))
+      ? '<div class="notice small mb-3">כל הכרטיסיות שהגיע מועדן נעשו. מכאן והלאה הן חזרה מוקדמת: מותר, אבל התועלת קטנה יותר מחזרה במועד.</div>' : '';
+
+    var ratings = '';
+    if (fc.flipped) {
+      ratings = '<div class="ratings mt-3" role="group" aria-label="דירוג">' + GRADES.map(function (g, i) {
+        var nx = schedule(s, g, now);
+        return '<button class="rate" data-g="' + g + '"><b>' + G_LABEL[g] + '</b><small>בעוד ' + fmtSpan(nx.stability) + '</small><small><span class="kbd">' + (i + 1) + '</span></small></button>';
+      }).join('') + '</div>';
+    }
+    p.innerHTML = head + earlyNote +
+      '<div class="small muted mb-2">כרטיסייה ' + (fc.idx + 1) + ' מתוך ' + fc.queue.length + '</div>' +
+      '<div class="flashcard" id="flashcard" tabindex="0" role="button" aria-expanded="' + fc.flipped + '" aria-label="הפיכת הכרטיסייה">' +
+      '<div class="fc-meta">' + tags + '</div>' +
+      '<div class="fc-front">' + block(c.front) + '</div>' +
+      (fc.flipped ? '<div class="fc-back">' + block(c.back) + refs(c.refs) + '</div>' : '<div class="fc-hint">לחיצה או <span class="kbd">Space</span> כדי לראות את התשובה. קודם לנסות לענות בראש.</div>') +
+      '</div>' + ratings +
+      (fc.lastMsg ? '<div class="small muted mt-3" id="fc-last">' + fc.lastMsg + '</div>' : '') +
+      (s && s.reps ? '<div class="small muted mt-1">חזרות ' + s.reps + ' · מעידות ' + (s.lapses || 0) + ' · יציבות ' + fmtSpan(s.stability) + ' · מועד ' + esc(fmtDate(s.due)) + '</div>' : '') +
+      '<div class="btn-row mt-4"><button class="btn" data-act="finish">סיום להיום</button>' + (fc.flipped ? '' : '<button class="btn btn-ghost" data-act="skip">דילוג</button>') + '</div>';
+    bindCards(p);
+    math(p);
+  }
+  function summaryHTML() {
+    var ss = fc.session, c = cardCounts();
+    var nextDue = null;
+    D.cards.forEach(function (k) { var s = S.cards[k.id]; if (s && s.reps && (!nextDue || new Date(s.due) < new Date(nextDue))) nextDue = s.due; });
+    return '<div class="card stack"><h3 class="section-title" style="margin:0">סיכום להיום</h3>' +
+      (ss.count ? '<p>עברת על ' + ss.count + ' כרטיסיות: שוב ' + ss.by.again + ', קשה ' + ss.by.hard + ', טוב ' + ss.by.good + ', קל ' + ss.by.easy + '.</p>' : '<p>עוד לא דירגת כרטיסיות בסשן הזה.</p>') +
+      (ss.mastered.length ? '<p>הגעת לשליטה ב־' + ss.mastered.length + ' כרטיסיות חדשות. יפה.</p>' : '') +
+      '<p>סך הכול נשלטות ' + c.mastered + ' מתוך ' + D.cards.length + '. נשארו לחזרה עכשיו ' + c.due + ', וחדשות ' + c.nw + '.</p>' +
+      (nextDue ? '<p class="muted">החזרה הבאה מתוכננת ל־' + esc(fmtDate(nextDue)) + '.</p>' : '') +
+      '<div class="btn-row"><button class="btn btn-primary" data-act="restart">להמשיך לתרגל</button><button class="btn" data-go="quiz">לחידון</button></div></div>';
+  }
+  function bindCards(p) {
+    if (p._bound) return; p._bound = true;
+    p.addEventListener('click', function (e) {
+      var f = e.target.closest('[data-filter]');
+      if (f) { fc.filter = f.getAttribute('data-filter'); fc.finished = false; fc.lastMsg = ''; buildQueue(); renderCards(p); return; }
+      var r = e.target.closest('.rate');
+      if (r) { rate(r.getAttribute('data-g')); return; }
+      var a = e.target.closest('[data-act]');
+      if (a) {
+        var act = a.getAttribute('data-act');
+        if (act === 'finish') { fc.finished = true; renderCards(p); }
+        else if (act === 'restart') { fc.finished = false; fc.session = newSession(); fc.lastMsg = ''; buildQueue(); renderCards(p); }
+        else if (act === 'skip') { fc.idx++; fc.flipped = false; fc.lastMsg = ''; renderCards(p); }
+        return;
+      }
+      var g = e.target.closest('[data-go]');
+      if (g) { selectTab(g.getAttribute('data-go'), true); return; }
+      if (e.target.closest('#flashcard') && !fc.flipped) flip();
+    });
+  }
+  function flip() {
+    if (fc.flipped) return;
+    fc.flipped = true;
+    renderCards($('#panel-cards'));
+    var r = $('.rate[data-g="good"]'); if (r) r.focus({ preventScroll: true });
+  }
+  function rate(g) {
+    var item = fc.queue[fc.idx]; if (!item || !fc.flipped) return;
+    var prev = S.cards[item.id], wasM = isMastered(prev);
+    var nx = schedule(prev, g, new Date());
+    S.cards[item.id] = nx; save();
+    fc.session.count++; fc.session.by[g]++;
+    if (!wasM && isMastered(nx)) fc.session.mastered.push(item.id);
+    fc.lastMsg = 'הכרטיסייה הקודמת דורגה ' + G_LABEL[g] + ' ותחזור בעוד ' + fmtSpan(nx.stability) + ' (' + esc(fmtDate(nx.due)) + ').' + (!wasM && isMastered(nx) ? ' <strong>הגעת לשליטה בה.</strong>' : '');
+    fc.idx++; fc.flipped = false;
+    renderCards($('#panel-cards'));
+    var card = $('#flashcard'); if (card) card.focus({ preventScroll: true });
+    updateBadge();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (current !== 'cards' || e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'textarea' || tag === 'input') return;
+    // Space/Enter flips unless focus sits on another control inside the flashcards panel.
+    var ownControl = tag === 'button' && e.target.closest('#panel-cards');
+    if ((e.key === ' ' || e.key === 'Enter') && !fc.flipped && $('#flashcard') && (!ownControl || e.target.id === 'flashcard')) {
+      e.preventDefault(); flip(); return;
+    }
+    if (fc.flipped && /^[1-4]$/.test(e.key)) { e.preventDefault(); rate(GRADES[+e.key - 1]); }
+  });
+
+  /* ---------- 6. quiz ---------- */
+  var STAGES = {
+    1: { name: 'זיהוי', sub: 'בחירה מתוך אפשרויות' },
+    2: { name: 'שחזור', sub: 'תשובה מהזיכרון' },
+    3: { name: 'יישום', sub: 'מקרה חדש, לפי מחוון' }
+  };
+  var CONF = [{ v: 1, l: '1 לא בטוח' }, { v: 2, l: '2' }, { v: 3, l: '3' }, { v: 4, l: '4 בטוח' }];
+  var qz = { stage: null, order: [], idx: 0, phase: 'ask', conf: null, choice: null, text: '', checks: [], results: {}, retry: false };
+  function stageItems(st) { return D.quiz.filter(function (q) { return +q.stage === st; }); }
+  // High-confidence errors first (trap items before others), then unseen, then other errors, then correct.
+  function stageOrder(st) {
+    var items = stageItems(st);
+    function pri(q) {
+      var l = lastAttempt(q.id);
+      if (!l) return 2;
+      if (!l.correct && l.confidence >= 3) return q.trap ? 0 : 1;
+      if (!l.correct) return 3;
+      return 4;
+    }
+    return items.map(function (q, i) { return { q: q, i: i, p: pri(q) }; })
+      .sort(function (a, b) { return a.p - b.p || a.i - b.i; }).map(function (x) { return x.q.id; });
+  }
+  function startStage(st, ids) {
+    qz.stage = st; qz.order = ids || stageOrder(st); qz.idx = 0; qz.results = {}; qz.retry = !!ids;
+    resetItem();
+  }
+  function resetItem() { qz.phase = 'ask'; qz.conf = null; qz.choice = null; qz.text = ''; qz.checks = []; }
+  function logAttempt(q, correct) {
+    (S.quiz[q.id] = S.quiz[q.id] || []).push({ date: new Date().toISOString(), correct: !!correct, confidence: qz.conf });
+    qz.results[q.id] = { correct: !!correct, confidence: qz.conf };
+    save();
+  }
+
+  function renderQuiz(p) {
+    if (qz.stage === null) {
+      var first = [1, 2, 3].filter(function (s) { return stageItems(s).length; })[0] || 1;
+      startStage(first);
+    }
+    var stepper = '<div class="stepper mb-4" role="list">' + [1, 2, 3].map(function (st) {
+      var items = stageItems(st), done = items.filter(function (q) { return lastAttempt(q.id); }).length;
+      return '<button class="step" role="listitem" data-stage="' + st + '"' + (qz.stage === st ? ' aria-current="step"' : '') + (items.length ? '' : ' disabled') + '>' +
+        '<small>שלב ' + st + '</small><b>' + STAGES[st].name + '</b><small>' + STAGES[st].sub + ' · ' + frac(done, items.length) + '</small></button>';
+    }).join('') + '</div>';
+    var body = qz.phase === 'summary' ? quizSummary() : quizItem();
+    p.innerHTML = '<h2 class="section-title">חידון</h2>' + stepper + body;
+    bindQuiz(p);
+    math(p);
+    var ta = $('textarea.answer', p);
+    if (ta) ta.addEventListener('input', function () { qz.text = ta.value; });
+  }
+
+  function confRow(locked) {
+    return '<div class="conf" role="group" aria-label="רמת ביטחון"><span class="small muted">כמה ביטחון יש לי?</span>' +
+      CONF.map(function (c) {
+        return '<button class="conf-btn" data-conf="' + c.v + '" aria-pressed="' + (qz.conf === c.v) + '"' + (locked ? ' disabled' : '') + '>' + c.l + '</button>';
+      }).join('') + (qz.conf ? '' : '<span class="conf-need">בוחרים ביטחון לפני שבודקים</span>') + '</div>';
+  }
+
+  function quizItem() {
+    var q = QBY[qz.order[qz.idx]];
+    if (!q) return '<p class="muted">אין שאלות בשלב הזה.</p>';
+    var head = '<div class="small muted mb-2">' + (qz.retry ? 'חזרה על השגיאות · ' : '') + 'שאלה ' + (qz.idx + 1) + ' מתוך ' + qz.order.length +
+      (q.concept && CONCEPT[q.concept] ? ' · ' + inline(CONCEPT[q.concept].name) : '') + '</div>';
+    var html = '<div class="card stack">' + head + '<div class="q-text">' + block(q.question) + '</div>';
+    var answered = qz.phase === 'graded';
+
+    if (+q.stage === 1) {
+      html += confRow(answered);
+      html += '<div class="options">' + (q.options || []).map(function (o, i) {
+        var cls = 'option';
+        if (answered) {
+          if (i === q.answer) cls += ' is-right';
+          else if (i === qz.choice) cls += ' is-wrong';
+          else cls += ' locked';
+        }
+        return '<button class="' + cls + '" data-opt="' + i + '"' + (answered || !qz.conf ? ' disabled' : '') + '><span class="letter">' + 'אבגדהוזחטי'.charAt(i) + '.</span><span>' + inline(o) + '</span></button>';
+      }).join('') + '</div>';
+      if (answered) {
+        var ok = qz.choice === q.answer;
+        html += '<div class="verdict ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'נכון.' : 'לא נכון.') + '</div>' +
+          (q.explanation ? '<div>' + block(q.explanation) + '</div>' : '') + refs(q.refs) + nextBtn();
+      }
+    } else {
+      var revealed = qz.phase !== 'ask';
+      html += '<label class="h-label" for="qa">התשובה שלי, מהזיכרון</label>' +
+        '<textarea class="answer" id="qa" dir="rtl"' + (revealed ? ' readonly' : '') + ' placeholder="לכתוב לפני שמציגים את התשובה. גם תשובה חלקית שווה.">' + esc(qz.text) + '</textarea>';
+      html += confRow(revealed);
+      if (!revealed) {
+        html += '<div class="btn-row"><button class="btn btn-primary" data-act="reveal"' + (qz.conf ? '' : ' disabled') + '>הצגת התשובה</button></div>';
+      } else if (+q.stage === 2) {
+        html += '<div class="model"><div class="h-label">תשובה לדוגמה</div>' + block(q.answer) + '</div>';
+        if (qz.phase === 'revealed') {
+          html += '<div><div class="h-label">איך הלך?</div><div class="btn-row"><button class="btn" data-self="right">נכון</button><button class="btn" data-self="partial">חלקי</button><button class="btn" data-self="wrong">לא נכון</button></div><div class="small muted mt-1">חלקי נספר כטעות, כדי שהשאלה תחזור.</div></div>';
+        } else {
+          var r = qz.results[q.id];
+          html += '<div class="verdict ' + (r.correct ? 'ok' : 'no') + '">' + (r.correct ? 'סימנת: נכון.' : qz.selfLabel === 'partial' ? 'סימנת: חלקי.' : 'סימנת: לא נכון.') + '</div>' +
+            (q.explanation ? '<div>' + block(q.explanation) + '</div>' : '') + refs(q.refs) + nextBtn();
+        }
+      } else {
+        var rub = q.rubric || [];
+        html += '<div><div class="h-label">מחוון: לסמן את מה שהתשובה שלי כיסתה</div>' + rub.map(function (r, i) {
+          return '<label class="check"><input type="checkbox" data-rub="' + i + '"' + (qz.checks[i] ? ' checked' : '') + (qz.phase === 'graded' ? ' disabled' : '') + '><span>' + inline(r) + '</span></label>';
+        }).join('') + '</div>' +
+          '<details class="model"' + (qz.phase === 'graded' ? ' open' : '') + '><summary class="h-label" style="cursor:pointer">תשובה לדוגמה</summary>' + block(q.answer) + '</details>';
+        if (qz.phase === 'revealed') {
+          html += '<div class="btn-row"><button class="btn btn-primary" data-act="grade">חישוב ציון</button></div>';
+        } else {
+          var ticked = qz.checks.filter(Boolean).length, ratio = rub.length ? ticked / rub.length : 0, okk = ratio >= 0.75;
+          html += '<div class="verdict ' + (okk ? 'ok' : 'no') + '">' + ticked + ' מתוך ' + rub.length + ' (' + Math.round(ratio * 100) + '%) · ' + (okk ? 'נחשב נכון' : 'עוד לא שם: צריך 75% לפחות') + '</div>' +
+            (q.explanation ? '<div>' + block(q.explanation) + '</div>' : '') + refs(q.refs) + nextBtn();
+        }
+      }
+    }
+    return html + '</div>';
+  }
+  function nextBtn() {
+    var last = qz.idx >= qz.order.length - 1;
+    return '<div class="btn-row"><button class="btn btn-primary" data-act="next">' + (last ? 'לסיכום השלב' : 'לשאלה הבאה') + '</button></div>';
+  }
+  function quizSummary() {
+    var ids = Object.keys(qz.results), right = ids.filter(function (id) { return qz.results[id].correct; });
+    var hcw = ids.filter(function (id) { var r = qz.results[id]; return !r.correct && r.confidence >= 3; });
+    var lcr = ids.filter(function (id) { var r = qz.results[id]; return r.correct && r.confidence <= 2; });
+    var wrong = ids.filter(function (id) { return !qz.results[id].correct; });
+    function li(id) { return '<li>' + inline(shorten(QBY[id].question)) + '</li>'; }
+    var nextStage = [qz.stage + 1, qz.stage + 2].filter(function (s) { return s <= 3 && stageItems(s).length; })[0];
+    return '<div class="card stack"><h3 class="section-title" style="margin:0">סיכום שלב ' + STAGES[qz.stage].name + '</h3>' +
+      '<p>ענית נכון על ' + right.length + ' מתוך ' + ids.length + '.</p>' +
+      '<div class="calib"><h4>כיול: עד כמה הביטחון שלי תאם את התוצאה</h4>' +
+      '<p class="small">שגיאות בביטחון גבוה הן המסוכנות ביותר: הן מרגישות ידועות, ולכן לא חוזרים עליהן, והן חוזרות בדיוק במבחן.</p>' +
+      '<div class="mt-2"><div class="h-label" style="color:var(--bad)">טעיתי בביטחון גבוה (' + hcw.length + ')</div>' + (hcw.length ? '<ul>' + hcw.map(li).join('') + '</ul>' : '<p class="small muted">אין. מצוין.</p>') + '</div>' +
+      '<div class="mt-2"><div class="h-label" style="color:var(--good)">צדקתי בביטחון נמוך (' + lcr.length + ')</div>' + (lcr.length ? '<ul>' + lcr.map(li).join('') + '</ul><p class="small muted">את אלה כדאי לחזק: הידע קיים, חסר הביטחון לשלוף אותו.</p>' : '<p class="small muted">אין.</p>') + '</div></div>' +
+      '<div class="btn-row">' + (wrong.length ? '<button class="btn btn-primary" data-act="retry">חזרה על השגיאות בלבד (' + wrong.length + ')</button>' : '') +
+      (nextStage ? '<button class="btn' + (wrong.length ? '' : ' btn-primary') + '" data-stage="' + nextStage + '">לשלב הבא: ' + STAGES[nextStage].name + '</button>' : '') +
+      '<button class="btn btn-ghost" data-act="again">להתחיל את השלב מחדש</button></div></div>';
+  }
+  function shorten(s) { s = String(s || '').replace(/\n/g, ' '); return s.length > 110 ? s.slice(0, 107) + '…' : s; }
+  function bindQuiz(p) {
+    if (p._bound) return; p._bound = true;
+    p.addEventListener('click', function (e) {
+      var t;
+      var q = QBY[qz.order[qz.idx]];
+      if ((t = e.target.closest('[data-stage]'))) { startStage(+t.getAttribute('data-stage')); return renderQuiz(p); }
+      if ((t = e.target.closest('[data-conf]'))) { qz.conf = +t.getAttribute('data-conf'); return renderQuiz(p); }
+      if ((t = e.target.closest('[data-opt]'))) {
+        if (!qz.conf || qz.phase !== 'ask') return;
+        qz.choice = +t.getAttribute('data-opt'); qz.phase = 'graded';
+        logAttempt(q, qz.choice === q.answer);
+        return renderQuiz(p);
+      }
+      if ((t = e.target.closest('[data-self]'))) {
+        var v = t.getAttribute('data-self'); qz.selfLabel = v; qz.phase = 'graded';
+        logAttempt(q, v === 'right');
+        return renderQuiz(p);
+      }
+      if ((t = e.target.closest('[data-rub]'))) { qz.checks[+t.getAttribute('data-rub')] = t.checked; return; }
+      if ((t = e.target.closest('[data-act]'))) {
+        var act = t.getAttribute('data-act');
+        if (act === 'reveal') { if (!qz.conf) return; var ta = $('#qa', p); if (ta) qz.text = ta.value; qz.phase = 'revealed'; }
+        else if (act === 'grade') {
+          var rub = q.rubric || [], ticked = qz.checks.filter(Boolean).length;
+          qz.phase = 'graded'; logAttempt(q, rub.length ? ticked / rub.length >= 0.75 : false);
+        }
+        else if (act === 'next') { qz.idx++; resetItem(); if (qz.idx >= qz.order.length) qz.phase = 'summary'; }
+        else if (act === 'retry') { var wrong = Object.keys(qz.results).filter(function (id) { return !qz.results[id].correct; }); startStage(qz.stage, wrong); }
+        else if (act === 'again') { startStage(qz.stage); }
+        renderQuiz(p);
+        var focusEl = $('.verdict', p) || $('.q-text', p); if (focusEl) focusEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
+    });
+  }
+
+  /* ---------- 7. Feynman ---------- */
+  function renderFeynman(p) {
+    p.innerHTML = '<h2 class="section-title">הסבר בחזרה</h2>' +
+      '<div class="notice small mb-4">המטרה היא להפיק את ההסבר מהזיכרון, לא לקרוא שוב את החומר. כותבים קודם, ורק אחר כך בודקים מול הרשימה. המקומות שבהם נתקעים הם בדיוק מה שצריך לחזור עליו.</div>' +
+      '<div class="stack">' + D.feynman.map(function (f) {
+        var st = S.feynman[f.id] || {}, checked = st.checked || [];
+        return '<article class="card stack" data-fid="' + esc(f.id) + '">' +
+          (f.concept && CONCEPT[f.concept] ? '<div class="fc-meta"><span class="tag">' + inline(CONCEPT[f.concept].name) + '</span></div>' : '') +
+          '<div class="q-text">' + block(f.prompt) + '</div>' +
+          '<textarea class="answer" dir="rtl" data-ftext placeholder="ההסבר שלי, במילים שלי...">' + esc(st.text || '') + '</textarea>' +
+          '<div><div class="h-label">בדיקה עצמית <span data-fcount class="ltr" dir="ltr">' + checked.filter(Boolean).length + '/' + (f.checklist || []).length + '</span></div>' +
+          (f.checklist || []).map(function (c, i) {
+            return '<label class="check"><input type="checkbox" data-fcheck="' + i + '"' + (checked[i] ? ' checked' : '') + '><span>' + inline(c) + '</span></label>';
+          }).join('') + '</div>' +
+          '<div class="small muted" data-fsaved></div></article>';
+      }).join('') + '</div>';
+    math(p);
+    var timers = {};
+    function stateFor(fid) {
+      var f = D.feynman.filter(function (x) { return x.id === fid; })[0];
+      var st = S.feynman[fid] = S.feynman[fid] || { checked: [], text: '' };
+      var n = (f.checklist || []).length;
+      while (st.checked.length < n) st.checked.push(false);
+      return st;
+    }
+    p.addEventListener('input', function (e) {
+      var art = e.target.closest('[data-fid]'); if (!art || !e.target.hasAttribute('data-ftext')) return;
+      var fid = art.getAttribute('data-fid');
+      clearTimeout(timers[fid]);
+      timers[fid] = setTimeout(function () {
+        stateFor(fid).text = e.target.value; save();
+        $('[data-fsaved]', art).textContent = storageOK ? 'נשמר' : 'נשמר רק בחלון הזה (אחסון הדפדפן לא זמין)';
+      }, 400);
+    });
+    p.addEventListener('change', function (e) {
+      var art = e.target.closest('[data-fid]'); if (!art || !e.target.hasAttribute('data-fcheck')) return;
+      var st = stateFor(art.getAttribute('data-fid'));
+      st.checked[+e.target.getAttribute('data-fcheck')] = e.target.checked; save();
+      $('[data-fcount]', art).textContent = st.checked.filter(Boolean).length + '/' + st.checked.length;
+    });
+  }
+
+  /* ---------- 8. progress ---------- */
+  function renderProgress(p) {
+    var c = cardCounts(), cal = calibration(), total = D.cards.length;
+    var reviewed = D.cards.filter(function (k) { return S.cards[k.id] && S.cards[k.id].reps; }).length;
+    var attempts = 0, correct = 0, byConf = { 1: [0, 0], 2: [0, 0], 3: [0, 0], 4: [0, 0] };
+    D.quiz.forEach(function (q) {
+      (S.quiz[q.id] || []).forEach(function (a) {
+        attempts++; if (a.correct) correct++;
+        if (byConf[a.confidence]) { byConf[a.confidence][0]++; if (a.correct) byConf[a.confidence][1]++; }
+      });
+    });
+    var stageRows = [1, 2, 3].map(function (st) {
+      var items = stageItems(st), done = items.filter(function (q) { return lastAttempt(q.id); });
+      var ok = done.filter(function (q) { return lastAttempt(q.id).correct; }).length;
+      return '<tr><th scope="row">שלב ' + st + ' · ' + STAGES[st].name + '</th><td>' + frac(done.length, items.length) + '</td><td>' + (done.length ? pct(ok, done.length) + '%' : '—') + '</td></tr>';
+    }).join('');
+    var feyn = D.feynman.filter(function (f) { var s = S.feynman[f.id]; return s && (s.text || (s.checked || []).some(Boolean)); }).length;
+    function qli(id) { return '<li>' + inline(shorten(QBY[id].question)) + '</li>'; }
+    p.innerHTML = '<h2 class="section-title">התקדמות</h2><div class="stack">' +
+      '<div class="stats">' +
+      '<div class="stat"><div class="k">כרטיסיות</div><div class="v">' + frac(reviewed, total) + '</div><div class="s">נלמדו לפחות פעם אחת · ' + c.due + ' לחזרה עכשיו</div></div>' +
+      '<div class="stat"><div class="k">שליטה</div><div class="v">' + pct(c.mastered, total) + '%</div><div class="meter"><span style="width:' + pct(c.mastered, total) + '%"></span></div><div class="s">' + c.mastered + ' כרטיסיות נשלטות</div></div>' +
+      '<div class="stat"><div class="k">חידון</div><div class="v">' + (attempts ? pct(correct, attempts) + '%' : '—') + '</div><div class="s">דיוק על פני ' + attempts + ' ניסיונות</div></div>' +
+      '</div>' +
+      '<div class="card"><div class="h-label">החידון לפי שלבים</div><table class="plain"><thead><tr><th>שלב</th><th>נענו</th><th>נכון בניסיון האחרון</th></tr></thead><tbody>' + stageRows + '</tbody></table></div>' +
+      '<div class="card"><div class="h-label">כיול: דיוק לפי רמת ביטחון</div><table class="plain"><thead><tr><th>רמת ביטחון</th><th>ניסיונות</th><th>נכון</th></tr></thead><tbody>' +
+      [1, 2, 3, 4].map(function (v) { var b = byConf[v]; return '<tr><th scope="row">רמה ' + v + (v === 1 ? ' (ביטחון נמוך)' : v === 4 ? ' (ביטחון גבוה)' : '') + '</th><td>' + b[0] + '</td><td>' + (b[0] ? pct(b[1], b[0]) + '%' : '—') + '</td></tr>'; }).join('') +
+      '</tbody></table><p class="small muted mt-2">כשהכיול טוב, הדיוק עולה עם הביטחון. שגיאות בביטחון גבוה מרגישות ידועות ולכן חוזרות.</p></div>' +
+      '<div class="calib"><h4>טעיתי בביטחון גבוה (' + cal.hcw.length + ')</h4>' + (cal.hcw.length ? '<ul>' + cal.hcw.map(qli).join('') + '</ul>' : '<p class="small muted">אין כרגע.</p>') +
+      '<h4 class="mt-3">צדקתי בביטחון נמוך (' + cal.lcr.length + ')</h4>' + (cal.lcr.length ? '<ul>' + cal.lcr.map(qli).join('') + '</ul>' : '<p class="small muted">אין כרגע.</p>') + '</div>' +
+      '<div class="card small">הסבר בחזרה: עבדת על ' + feyn + ' מתוך ' + D.feynman.length + ' משימות.</div>' +
+      '<div class="btn-row"><button class="btn btn-primary" data-act="export">ייצוא התקדמות</button><button class="btn btn-danger" data-act="reset">איפוס</button></div>' +
+      '<p class="small muted">הייצוא מוריד את הקובץ <code class="ltr" dir="ltr">progress-' + esc(D.meta.id) + '.json</code>. אפשר לתת אותו ל־Claude בסשן הבא כדי שיבחר מה לשאול שוב.</p>' +
+      (storageOK ? '' : '<div class="notice small">אחסון הדפדפן לא זמין, ולכן ההתקדמות נשמרת רק עד שהחלון נסגר. כדאי לייצא לפני סגירה.</div>') +
+      '</div>';
+    math(p);
+    if (!p._bound) {
+      p._bound = true;
+      p.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-act]'); if (!b) return;
+        if (b.getAttribute('data-act') === 'export') exportProgress();
+        if (b.getAttribute('data-act') === 'reset') {
+          if (!window.confirm('למחוק את כל ההתקדמות במרכז הלמידה הזה? אי אפשר לבטל.')) return;
+          S = blank();
+          try { window.localStorage.removeItem(KEY); } catch (err) { /* ignore */ }
+          save();
+          fc = { filter: 'all', queue: [], idx: 0, flipped: false, session: null, finished: false, lastMsg: '' };
+          qz.stage = null;
+          rendered = {};
+          ['cards', 'quiz', 'feynman', 'progress'].forEach(function (id) { var el = $('#panel-' + id); var n = el.cloneNode(false); el.parentNode.replaceChild(n, el); });
+          updateBadge();
+          selectTab('progress');
+          toast('ההתקדמות אופסה.');
+        }
+      });
+    }
+  }
+
+  function exportProgress() {
+    var cal = calibration();
+    var out = { hub: D.meta.id, exported: new Date().toISOString(), cards: {}, quiz: {}, feynman: {}, calibration: { high_conf_wrong: cal.hcw, low_conf_right: cal.lcr } };
+    D.cards.forEach(function (c) {
+      var s = S.cards[c.id]; if (!s || !s.reps) return;
+      out.cards[c.id] = { difficulty: s.difficulty, stability: s.stability, due: s.due, reps: s.reps, lapses: s.lapses || 0, correct_days: (s.correct_days || []).slice() };
+    });
+    D.quiz.forEach(function (q) {
+      var a = S.quiz[q.id]; if (!a || !a.length) return;
+      out.quiz[q.id] = a.map(function (x) { return { date: x.date, correct: !!x.correct, confidence: x.confidence }; });
+    });
+    D.feynman.forEach(function (f) {
+      var s = S.feynman[f.id]; if (!s) return;
+      var n = (f.checklist || []).length, ch = [];
+      for (var i = 0; i < n; i++) ch.push(!!(s.checked && s.checked[i]));
+      out.feynman[f.id] = { checked: ch, text: s.text || '' };
+    });
+    var blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'progress-' + D.meta.id + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast('הקובץ ירד: <code class="ltr" dir="ltr">' + esc(a.download) + '</code>');
+  }
+
+  var RENDER = {
+    overview: renderOverview, concepts: renderConcepts, contrast: renderContrast, traps: renderTraps,
+    cards: renderCards, quiz: renderQuiz, feynman: renderFeynman, progress: renderProgress
+  };
+
+  /* ---------- boot ---------- */
+  try {
+    renderHeader();
+    renderTabs();
+    initMermaid();
+    var startTab = S.ui && S.ui.tab;
+    var go = function () { selectTab(startTab || 'overview', false); updateBadge(); };
+    // Wait for Heebo so Mermaid measures Hebrew labels with the real font.
+    if (document.fonts && document.fonts.ready) {
+      var done = false;
+      document.fonts.ready.then(function () { if (!done) { done = true; go(); } });
+      setTimeout(function () { if (!done) { done = true; go(); } }, 1500);
+    } else { go(); }
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function () { rerenderAllDiagrams(); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+    }
+    $('#footer').innerHTML = 'ההתקדמות נשמרת בדפדפן הזה בלבד' + (storageOK ? '' : ' (כרגע אחסון הדפדפן לא זמין, אז רק בחלון הזה)') + '. מומלץ לייצא מדי פעם מלשונית ההתקדמות.';
+  } catch (e) {
+    fatal('שגיאה בהצגת מרכז הלמידה', String(e && e.stack || e));
+  }
+})();
+</script>
+</body>
+</html>
