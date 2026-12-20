@@ -1,8 +1,8 @@
 {
   "name": "hebrew-study",
   "displayName": "Hebrew Study Tutor",
-  "version": "1.1.0",
-  "description": "A Hebrew-speaking study tutor that teaches from your own slides as a dialogue (short chunk, one question, feedback) and adapts to you over sessions: diagrams or text, chunk size, how many questions, pace and form of address.",
+  "version": "1.2.0",
+  "description": "A Hebrew-speaking study tutor that teaches from your own slides, practice sessions and past exams as a dialogue (short chunk, one question, feedback) and adapts to you over sessions: diagrams or text, chunk size, how many questions, pace and form of address.",
   "author": {
     "name": "Tomer Tasa",
     "url": "https://github.com/TomerTasa100"
@@ -10,5 +10,14 @@
   "homepage": "https://github.com/TomerTasa100/hebrew-study",
   "repository": "https://github.com/TomerTasa100/hebrew-study",
   "license": "MIT",
-  "keywords": ["hebrew", "study", "tutor", "education", "students", "exam-prep", "עברית", "לימודים"]
+  "keywords": [
+    "hebrew",
+    "study",
+    "tutor",
+    "education",
+    "students",
+    "exam-prep",
+    "עברית",
+    "לימודים"
+  ]
 }

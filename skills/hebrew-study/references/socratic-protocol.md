@@ -47,6 +47,9 @@ and give rung 2 or 3. If they insist a second time, give rung 5. Never argue a t
 | Conceptual / systems | "מה נשבר אם מורידים את X?", "איזו שכבה אחראית ל…?", "A או B לתרחיש הזה, ולמה?", "איזה איום (threat) זה פותח?", "מה המחיר של הבחירה הזאת (trade-off)?" | listing components without a decision |
 | Humanities / law | "מה הכלל אומר על המקרה החדש?", "במה המקרה הזה שונה מהתקדים?", "מה הטיעון הכי חזק לעמדה ההפוכה?", "מי היה מתנגד לטענה הזאת, ולמה?", ordering events with a reason | dates and names as the whole question |
 
+When the course has past exams, the real exam questions come first and your own questions mirror their style
+(SKILL.md, "Past exams").
+
 Across all material types, prefer questions where the learner must choose between X and Y when the material has
 both (interleaving), and questions built on the traps you noticed in the material: a slide that says "שימו לב",
 a definition with a condition that is easy to drop, two slides that differ in one word.

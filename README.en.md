@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/banner.webp" alt="hebrew-study: a Hebrew-speaking tutor that learns you" width="100%">
+  <img src="docs/images/banner.webp" alt="hebrew-study: a private tutor in Hebrew, from your own slides" width="100%">
 </p>
 
 <p align="center">
@@ -7,80 +7,93 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/TomerTasa100/hebrew-study?style=flat-square&color=128C99" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Claude-skill%20%2B%20plugin-D97757?style=flat-square" alt="Claude skill and plugin">
   <img src="https://img.shields.io/badge/lang-Hebrew-F5A623?style=flat-square" alt="Hebrew">
-  <img src="https://img.shields.io/badge/python-3-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3">
 </p>
 
 <p align="center">
   <a href="README.md">עברית</a> · <b>English</b>
 </p>
 
-> **A private tutor that teaches from your own slides, as a conversation in Hebrew, and gets better at teaching you every session.**
-
-Upload your course slides, write "teach me X", and get a study dialogue: a short chunk, one question, feedback, repeat. No long summaries, nothing that isn't in your material, and a slide number on every explanation.
+Upload your course material, write "teach me X", and get a study conversation in Hebrew: a short explanation, one question, feedback, repeat. Every explanation comes with its slide number, and the tutor adapts to you every session.
 
 ## Contents
 
+- [What it looks like](#what-it-looks-like)
 - [Highlights](#highlights)
-- [What a session looks like](#what-a-session-looks-like)
+- [Course folder](#course-folder)
 - [It adapts to you](#it-adapts-to-you)
-- [Why it works](#why-it-works)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Why it works](#why-it-works)
 - [Privacy](#privacy)
-- [Repository layout](#repository-layout)
+
+## What it looks like
+
+Screenshots from a real conversation in Claude, on a sample lecture.
+
+**Opening a session:** a plan, the big picture, and then a guess question.
+
+<p align="center">
+  <img src="docs/images/session-start.png" alt="Session opening: request, plan and big picture" width="720">
+</p>
+
+**Every step:** feedback on your answer, a short explanation, its source and one question.
+
+<p align="center">
+  <img src="docs/images/session-chunk.png" alt="A session step: feedback, explanation, table, source and a question" width="720">
+</p>
 
 ## Highlights
 
-| Feature | What it means in practice |
+| Feature | In practice |
 |---|---|
-| **Teaches only from your material** | Every chunk ends with its slide number, so every explanation can be checked against the deck. |
+| **Teaches only from your material** | Every explanation carries its slide number, so you can check it against the deck. |
 | **Asks instead of lecturing** | Every message ends with exactly one question, and a hint always comes before the answer. |
-| **Learns you** | A personal profile, updated after every session: how much text, how many diagrams, how many questions, what pace. |
-| **Natural Hebrew** | Israeli phrasing without translationese, in your form of address (masculine, feminine or plural), with lines that don't scramble when Hebrew and English mix. |
-| **Research-based** | Retrieval practice, guessing before explanation, spaced review, with sources. |
-| **Exam-ready outputs** | A flashcards and quiz page that opens in the browser, and a review plan built around your exam date. |
+| **Learns you** | A personal profile updated after every session: how much text, how many diagrams, how many questions, what pace. |
+| **Knows your exams** | With past exams in the folder, it focuses on what gets tested and asks in the exam's style. |
+| **Natural Hebrew** | Israeli phrasing in your form of address, with lines that don't scramble when Hebrew and English mix. |
 
-## What a session looks like
+### How a session runs
 
-<p align="center">
-  <img src="docs/images/demo.png" alt="Example session in Hebrew: a request, a topic map, a guess question, and an explanation chunk with its source and a question" width="760">
-</p>
+1. **Short intro:** first time only, three skippable questions.
+2. **Big picture and a guess:** a map of the topic, and a guess question before any explanation.
+3. **Explain and ask:** for each concept, a short explanation with its source and one question.
+4. **In your own words:** every three concepts, a short teach-back to find the real gap.
+5. **Recap:** what is solid, what to ask again, and a profile update for next time.
 
-Every tutor message has the same shape: one line of feedback on the last answer, a short chunk tied to something you already know, a diagram when there are moving parts, the source slide, and one question. Then it waits for you.
+## Course folder
 
-<p align="center">
-  <img src="docs/images/flow.png" alt="The five steps of a session" width="100%">
-</p>
+One folder per course works best. The tutor tells what each file is from its file or folder name:
 
-The five steps: a short intro (first time only), the big picture and a guess question, chunk-and-question for every concept, a teach-back in your own words every three concepts, and a recap that updates your profile for next time.
+```
+Operating Systems/
+├── lectures/     lecture-01.pdf, lecture-02.pptx ...
+├── tirgul/       tirgul-01.pdf ...
+├── exams/        exam-2024-moed-a.pdf, exam-2024-moed-a-solution.pdf
+└── summaries/    (optional)
+```
+
+| Kind | Names it recognizes | What it does with them |
+|---|---|---|
+| Lectures | lecture, slides, הרצאה, מצגת | Teaches from them, with slide numbers |
+| Practice | exercise, homework, tirgul, תרגול | Teaches and drills from them |
+| Exams | exam, quiz, moed, midterm, מבחן, מועד | Focuses on what gets tested, and ends each concept with the real exam question |
+| Solutions | solution, פתרון | Checks your answer with them, never shows them before you try |
+
+Attach the folder's files to a chat, connect the folder in the Claude desktop app, or work from inside it in Claude Code.
 
 ## It adapts to you
 
-The first time, the tutor asks three quick, skippable questions: how to address you, what helps you learn, and what you already know.
+An explicit request ("less text", "more diagrams") changes a setting at once. A pattern the tutor notices, such as better answers after a diagram, moves a setting only after two consistent signals.
 
-From then on it learns as it goes. An explicit request ("less text", "more diagrams") changes a setting at once. A pattern it notices on its own, such as more correct answers after diagrams, moves a setting only after two consistent signals, one step at a time.
+Example over three sessions:
 
-<p align="center">
-  <img src="docs/images/profile.png" alt="Example of a learner profile changing over three sessions, with the reason for each change" width="100%">
-</p>
+| Setting | Session 1 | Session 3 | Why |
+|---|---|---|---|
+| Explanation length | 5 lines | 4 lines | The learner asked for less text |
+| Diagrams | When needed | Almost always | More correct answers after diagrams |
+| Questions per concept | 1 | 2 | Recalls well, struggles to apply |
 
-After every session it updates `learner-profile.md`: a Hebrew file that belongs to you and that you can read and edit. It tracks your form of address, background, chunk length, diagram density, example-first or rule-first, questions per concept, starting difficulty, hint pace, analogies, terminology, session length and tone.
-
-Stated preferences such as "I'm a visual learner" are honoured, but settings move on results. There is no good evidence for matching teaching to self-reported learning styles; there is evidence for adapting to prior knowledge and performance.
-
-## Why it works
-
-| Principle | What the tutor does | Source |
-|---|---|---|
-| Retrieval practice | Every message ends with a question | Dunlosky et al., 2013 |
-| Guess before explaining | A guess question before each new topic | Pan & Sana, 2021 |
-| Hints before answers | A hint ladder; the answer comes last | Bastani et al., 2025 (PNAS) |
-| Pictures next to words | A diagram beside the explanation when there's a process | Mayer, Multimedia Learning |
-| Self-explanation | "In your own words" every three concepts | Bisra et al., 2018 |
-| Spaced review | A review plan built around the exam date | Cepeda et al., 2008 |
-| Adapt to results | A profile that moves on evidence, not labels | Pashler et al., 2008; Kalyuga, 2007 |
-
-Details: [`pedagogy.md`](skills/hebrew-study/references/pedagogy.md).
+Everything is saved in `learner-profile.md`, a Hebrew file that belongs to you and that you can read and edit. It tracks form of address, background, explanation length, diagrams, example-first or rule-first, questions per concept, starting difficulty, hint pace, analogies, terminology, session length and tone.
 
 ## Installation
 
@@ -99,54 +112,41 @@ claude plugin marketplace add TomerTasa100/hebrew-study
 claude plugin install hebrew-study@tomertasa
 ```
 
-### Manual
-
-```bash
-git clone https://github.com/TomerTasa100/hebrew-study.git
-cp -r hebrew-study/skills/hebrew-study ~/.claude/skills/
-```
-
 ## Usage
-
-Attach your course material (PDF, PowerPoint, Word, Markdown or text) and write, in Hebrew or English:
 
 | Goal | What to write |
 |---|---|
-| Learn a new topic | "תלמד אותי תהליכונים וסנכרון ממצגות 3-4" or "teach me threads from slides 3-4" |
-| Practice only | "תבחן אותי על פרק 2" or "quiz me on chapter 2" |
-| Continue where you stopped | Upload both files from the last session and write "continue the session on threads" |
-| Change style mid-session | "less text", "more diagrams", "slower", "more questions" |
-| Prepare for an exam | "my exam is on January 20, make me a review plan" |
+| Learn a topic | "תלמד אותי תהליכונים וסנכרון ממצגות 3-4" or "teach me threads from slides 3-4" |
+| Practice | "תבחן אותי על פרק 2" or "quiz me on chapter 2" |
+| Exam simulation | "תבחן אותי כמו במבחן על תהליכונים" or "quiz me like the exam on threads" |
+| Continue | Upload the files from the last session and write "continue the session on threads" |
+| Change style | "less text", "more diagrams", "slower" |
 
-During a session you can type `רמז` (hint), `דלג` (skip), `תשובה` (answer) or `עצור` (stop) at any time.
+During a session, type `רמז` (hint), `דלג` (skip), `תשובה` (answer) or `עצור` (stop) at any time.
 
-Each session ends with a three-line recap, `session-log.md` (where you stopped on the topic), `learner-profile.md` (you, updated) and one output of your choice: a cheat sheet you write yourself and get corrected, a flashcards and quiz page, or a review plan.
+Each session ends with a three-line recap and two files: `session-log.md` (where you stopped) and `learner-profile.md` (your profile). You can also ask for a flashcards and quiz page or a review plan built around your exam date.
 
-> **Tip:** put `learner-profile.md` in a Claude Project's files so every chat in that project starts from it, and replace it after each session.
+> **Tip:** put `learner-profile.md` in a Claude Project so every chat there starts from it.
+
+## Why it works
+
+| Principle | What the tutor does | Source |
+|---|---|---|
+| Retrieval practice | Every message ends with a question | Dunlosky et al., 2013 |
+| Guess before explaining | A guess question before each topic | Pan & Sana, 2021 |
+| Hints before answers | The answer comes only after hints | Bastani et al., 2025 |
+| Self-explanation | "In your own words" every three concepts | Bisra et al., 2018 |
+| Spaced review | A review plan built around the exam date | Cepeda et al., 2008 |
+| Adapt to results | The profile moves on evidence, not on "learning styles" | Pashler et al., 2008 |
+
+Details: [`pedagogy.md`](skills/hebrew-study/references/pedagogy.md).
 
 ## Privacy
 
-- **No server:** the skill sends nothing anywhere. The profile and logs are files that stay with you.
-- **Learning only:** if something personal comes up, the profile keeps only its effect on learning, never the detail itself.
-- **Quiz page:** loads fonts, math and diagram libraries from the internet; progress is stored only in your browser.
+The skill sends nothing anywhere. The profile and logs are files that stay with you, and the profile keeps only what relates to learning.
 
-## Repository layout
-
-```
-hebrew-study/
-├── .claude-plugin/          # plugin manifest, marketplace entry, icon
-├── skills/hebrew-study/
-│   ├── SKILL.md             # the tutor's instructions
-│   ├── references/          # pedagogy, Hebrew style, hint ladder, learner profile
-│   ├── scripts/             # extract slides, filter by topic, build quiz page, review plan
-│   └── assets/              # flashcards and quiz page template
-└── docs/images/             # images for this README
-```
-
-## Contributing
+## Contributing and license
 
 Found a bug or have an idea? Open an [issue](https://github.com/TomerTasa100/hebrew-study/issues). See the [CHANGELOG](CHANGELOG.md) for what changed in each version.
-
-## License
 
 [MIT](LICENSE) © Tomer Tasa

@@ -140,6 +140,159 @@ def guess_title(text, page_like=False):
     return ""
 
 
+# ---------------------------------------------------------------- reading order from geometry
+
+LATIN_OR_DIGIT = re.compile(r"[A-Za-z0-9]")
+
+
+def restore_ltr_runs(tokens, words=None):
+    """In a right-to-left line, put runs of English/number tokens back in left-to-right order.
+    A run starts and ends with a Latin token and may hold punctuation-only tokens inside.
+    `words` (the text of each token) lets callers reorder indexes instead of strings."""
+    words = tokens if words is None else words
+    kinds = ["heb" if HEB.search(w) else ("ltr" if re.search(r"[A-Za-z]", w) else "neutral") for w in words]
+    out, i = list(tokens), 0
+    while i < len(tokens):
+        if kinds[i] != "ltr":
+            i += 1
+            continue
+        j = i
+        k = i + 1
+        while k < len(tokens) and kinds[k] != "heb":
+            if kinds[k] == "ltr":
+                j = k
+            k += 1
+        out[i:j + 1] = reversed(tokens[i:j + 1])
+        i = j + 1
+    return out
+
+
+BRACKET_SWAP = str.maketrans("()[]{}", ")(][}{")
+END_PUNCT = re.compile(r"^[.,:;!?]+")
+LEADING_OP = re.compile(r"^([+\-*/=<>!&|%^]{1,3})([A-Za-z_]\w*)$")
+
+
+NUMBER_OR_CHAR = re.compile(r"\d[\d,.]*\d|\d|.")
+
+
+def fix_rtl_token(tok):
+    """Undo visual storage of neutral characters inside one word of a right-to-left line:
+    ")PC(" -> "(PC)", "?)Thread(" -> "(Thread)?", ":משתפים" -> "משתפים:", "++counter" -> "counter++",
+    "25(" -> "(25", ".0-" -> "-0.", ":3" -> "3:"."""
+    if not re.search(r"[A-Za-zא-ת]", tok):
+        # digits and neutrals only: the pieces sit in visual order, so reverse them (numbers stay whole)
+        return "".join(reversed(NUMBER_OR_CHAR.findall(tok)))
+    lead = END_PUNCT.match(tok)
+    lead = lead.group(0) if lead else ""
+    core = tok[len(lead):]
+    opens, closes = core.endswith(("(", "[", "{")), core.startswith((")", "]", "}"))
+    if opens and closes:
+        return core.translate(BRACKET_SWAP) + lead
+    if opens:
+        return core[-1] + core[:-1] + lead
+    if closes and len(core) > 1:
+        return core[1:] + core[0] + lead
+    m = LEADING_OP.match(core)
+    if m:
+        core = m.group(2) + m.group(1)
+    if lead and lead == "." and len(core) >= 2 and core.isupper() and not HEB.search(core):
+        return tok  # a name such as ".NET", not a sentence-final period
+    return core + lead
+
+
+def join_rtl(ws):
+    """Join words already sorted right to left; words that touch on the page are one word."""
+    out = ""
+    prev = None
+    for t in ws:
+        piece = fix_rtl_token(t[4])
+        if prev is None:
+            out = piece
+        elif max(prev[0] - t[2], t[0] - prev[2]) < 0.8 or re.fullmatch(r"[.,:;!?)\]}]+", piece):
+            out += piece
+        else:
+            out += " " + piece
+        prev = t
+    return out
+
+
+def stores_hebrew_left_to_right(page):
+    """True when the PDF stores Hebrew words in visual (left-to-right) order, as browsers do.
+    Producers that store logical order (PowerPoint, LibreOffice, Word) keep their own order."""
+    inc = dec = 0
+    lines = {}
+    for w in page.get_text("words", sort=False):
+        if HEB.search(w[4]):
+            lines.setdefault((w[5], w[6]), []).append(w)
+    for ws in lines.values():
+        ws.sort(key=lambda w: w[7])
+        for a, b in zip(ws, ws[1:]):
+            if b[0] > a[0]:
+                inc += 1
+            elif b[0] < a[0]:
+                dec += 1
+    return inc > dec and inc >= 3
+
+
+def page_text_by_geometry(page):
+    """Rebuild each line from word positions: Hebrew-led lines right to left, others left to right.
+    Some PDF producers (browsers, some PowerPoint exports) store a Hebrew line's words left to right,
+    which plain extraction returns as reversed word order."""
+    words = page.get_text("words", sort=False)
+    if not words:
+        return ""
+    lines = {}
+    for x0, y0, x1, y1, w, b, l, _n in words:
+        lines.setdefault((b, l), []).append((x0, y0, x1, y1, w))
+    rtl_page = sum(1 for w in words if HEB.search(w[4])) >= sum(1 for w in words if re.search(r"[A-Za-z]", w[4]))
+    built = []
+    for (b, l), ws in lines.items():
+        heb = sum(1 for t in ws if HEB.search(t[4]))
+        ltr = sum(1 for t in ws if re.search(r"[A-Za-z]", t[4]))
+        if heb and heb >= ltr:
+            ws.sort(key=lambda t: -t[2])
+            # put English runs back in reading order, keeping each word's geometry for the joins
+            order = restore_ltr_runs(list(range(len(ws))), [ws[i][4] for i in range(len(ws))])
+            seq = [list(ws[i]) for i in order]
+            # an English phrase in brackets spread over words: ")Race" ... "Condition(" -> "(Race" ... "Condition)"
+            i = 0
+            while i < len(seq):
+                if HEB.search(seq[i][4]) or not re.search(r"[A-Za-z]", seq[i][4]):
+                    i += 1
+                    continue
+                j = i
+                while j + 1 < len(seq) and not HEB.search(seq[j + 1][4]):
+                    j += 1
+                if j > i and seq[i][4].startswith(")") and seq[j][4].endswith("("):
+                    seq[i][4] = "(" + seq[i][4][1:]
+                    seq[j][4] = seq[j][4][:-1] + ")"
+                i = j + 1
+            text = join_rtl(seq)
+        elif rtl_page and re.match(r"^[.,:;!?]+[^\s.,:;!?]", " ".join(t[4] for t in sorted(ws, key=lambda t: t[0]))):
+            # an English-only tail of a Hebrew sentence wrapped onto its own line (".++counter")
+            ws.sort(key=lambda t: -t[2])
+            text = join_rtl(ws)
+        else:
+            ws.sort(key=lambda t: t[0])
+            text = " ".join(t[4] for t in ws)
+        top = min(t[1] for t in ws)
+        edge = max(t[2] for t in ws) if rtl_page else -min(t[0] for t in ws)
+        built.append((b, top, edge, text))
+    # blocks top to bottom (right to left on Hebrew pages when side by side), lines inside a block by height
+    block_pos = {}
+    for b, top, edge, _ in built:
+        bt, be = block_pos.get(b, (top, edge))
+        block_pos[b] = (min(bt, top), max(be, edge))
+    built.sort(key=lambda r: (round(block_pos[r[0]][0] / 4), -block_pos[r[0]][1], r[0], r[1]))
+    out, prev_block = [], None
+    for b, _, _, text in built:
+        if prev_block is not None and b != prev_block:
+            out.append("")
+        out.append(text)
+        prev_block = b
+    return "\n".join(out)
+
+
 # ---------------------------------------------------------------- readers
 
 def read_pdf(path, unit_label=None):
@@ -160,8 +313,21 @@ def read_pdf(path, unit_label=None):
         unit_label = "שקף" if rect is not None and rect.width > rect.height else "עמוד"
     units = []
     garbled = []
+    geometry_pages = []
     for i, txt in enumerate(pages, 1):
         page_visual = visual or visual_score(txt) > 0.05
+        if not page_visual:
+            # Letters are in logical order, but some producers (browsers) store a Hebrew line's words
+            # left to right; then the word order comes from the page geometry. Letter-reversed (visual)
+            # pages keep the older whole-line fix, and logical-order producers keep their own order.
+            try:
+                if stores_hebrew_left_to_right(doc[i - 1]):
+                    geo = page_text_by_geometry(doc[i - 1])
+                    if geo.strip():
+                        txt = geo
+                        geometry_pages.append(str(i))
+            except Exception:
+                pass
         clean = clean_text(txt, page_visual)
         if garble_ratio(clean) > 0.03:
             garbled.append(str(i))
@@ -170,6 +336,9 @@ def read_pdf(path, unit_label=None):
     if visual:
         warnings_.append("Hebrew text was stored in visual order and was re-ordered heuristically; "
                          "check ligature-heavy words and brackets.")
+    if geometry_pages:
+        warnings_.append(f"Hebrew words were stored left to right and were re-ordered by position on "
+                         f"{unit_label} {', '.join(geometry_pages)}; check brackets and mixed English lines.")
     if garbled:
         warnings_.append(f"Possible font-encoding garbling (repeated letters) on {unit_label} {', '.join(garbled)}; "
                          "compare with the original page before quoting.")

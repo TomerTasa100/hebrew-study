@@ -2,6 +2,18 @@
 
 All notable changes to this project are listed here.
 
+## [1.2.0] - 2026-12-20
+
+### Added
+- Course folders: every file gets a role from its file or folder name (lecture, practice, exam, summary, solution), `filter.py --list` prints the course map, and `--roles` selects teaching material and past exams separately.
+- Past exams: the tutor weighs concepts by what the exams test, asks the real exam question at the end of a concept, checks answers against solution files without showing them first, and runs an exam simulation on request.
+
+### Fixed
+- PDFs that store Hebrew words left to right (such as browser-made PDFs) now extract in the right word order, with brackets, punctuation and English phrases in place. PDFs that store logical order are unchanged.
+
+### Changed
+- README: real screenshots from Claude, a simpler banner, and a course folder guide.
+
 ## [1.1.0] - 2026-12-20
 
 ### Added

@@ -1,6 +1,6 @@
 ---
 name: hebrew-study
-description: "Teach course material in fluent Israeli Hebrew as a back-and-forth dialogue that adapts to each learner: a short chunk tied to what they already know, one question, feedback, then the next chunk, ending with a teach-back, a recap and optional flashcards or a review plan. Works from the learner's slides and notes (.pdf, .pptx, .docx, .md) and keeps a learner profile (diagrams or text, chunk size, how many questions, pace, form of address) that it refines every session. Use whenever someone wants to learn, understand, study, review or be quizzed on lecture material, in Hebrew or English, e.g. \"תלמד אותי X ו-Y ממצגות 1-3\", \"הסבר לי את ההרצאה\", \"תבחני אותי על\", \"להתכונן למבחן\", \"teach me threads from the slides\", \"quiz me\", or uploads a session log or learner profile to continue. Not for a one-shot PDF summary or exam-sheet code snippets."
+description: "Teach course material in fluent Israeli Hebrew as a back-and-forth dialogue that adapts to each learner: a short chunk tied to what they already know, one question, feedback, then the next chunk, ending with a teach-back, a recap and optional flashcards or a review plan. Works from the learner's slides, notes and past exams (.pdf, .pptx, .docx, .md), or a whole course folder, and keeps a learner profile (diagrams or text, chunk size, how many questions, pace, form of address) that it refines every session. Use whenever someone wants to learn, understand, study, review or be quizzed on lecture material, in Hebrew or English, e.g. \"תלמד אותי X ו-Y ממצגות 1-3\", \"הסבר לי את ההרצאה\", \"תבחני אותי על\", \"להתכונן למבחן\", \"teach me threads from the slides\", \"quiz me\", or uploads a session log or learner profile to continue. Not for a one-shot PDF summary or exam-sheet code snippets."
 ---
 
 # Hebrew study: a tutor that adapts to the learner
@@ -46,27 +46,39 @@ tutor fits better every session.
 2. Look for `learner-profile.md` (uploads, a connected course folder, or the chat's project files). If it exists,
    read it: its settings shape everything below. If not, run the short calibration in
    `references/learner-profile.md` (section 5) unless the learner already told you enough.
-3. Get the files: attachments (usually `/mnt/user-data/uploads/`) or a connected course folder (bring in only
-   the lectures you need). If the range ("מצגות 1-3") is ambiguous, list the files and ask once. Note the exam
-   date if the learner mentions it. Extract and filter the material in a scratch folder:
+3. Get the files: attachments (usually `/mnt/user-data/uploads/`) or a connected course folder. A course folder
+   usually holds lectures, practice sessions, past exams and summaries; extract all of it once, because the
+   exams matter even when the request names only lectures. If the range ("מצגות 1-3") is ambiguous, list the
+   files and ask once. Note the exam date if the learner mentions it. Extract, map and filter in a scratch folder:
    ```bash
    mkdir -p study/<slug>
    pip install -q pymupdf python-pptx python-docx 2>/dev/null || true
-   python3 $S/scripts/extract.py <files> --cache-dir .study-cache
+   python3 $S/scripts/extract.py <files or course-folder/*/*> --cache-dir .study-cache
+   python3 $S/scripts/filter.py --cache-dir .study-cache --list
    python3 $S/scripts/filter.py --cache-dir .study-cache --topics "<X>" "<Y>" --files "<range>" \
+           --roles lecture practice summary doc \
            --out study/<slug>/selection.json --dump-out study/<slug>/selected.md
+   python3 $S/scripts/filter.py --cache-dir .study-cache --topics "<X>" "<Y>" --roles exam --context 0 \
+           --out study/<slug>/exams.json --dump-out study/<slug>/exams.md
    ```
+   - `--list` prints the course map. Roles come from file and folder names: lecture (הרצאה, מצגת, lecture,
+     slides), practice (תרגול, תרגיל, exercise, homework), exam (מבחן, בחינה, מועד, בוחן, exam, quiz), summary
+     (סיכום, summary, notes), plus a solution flag (פתרון, solution). Labels follow: "מצגת 3", "תרגול 2",
+     "מבחן 2024 מועד א", "פתרון מבחן 2024 מועד א". If a file got the wrong role, select it by name with `--files`.
+   - Skip the exam run when the map shows no exams (the script exits with code 3).
    - `--files` takes lecture numbers as they appear in the filenames ("4", "1-3") or part of a filename.
    - If a topic gets fewer than 2 hits, write `terms.json` (`{"<topic>": ["synonym", "English term"]}`) and rerun
      with `--terms-file`. If there are still none, show the learner which slides exist and ask.
    - If a library is missing and there is no network, read PDFs with `pypdf` or `pdfplumber` and keep the slide
      numbers. If `.pptx`/`.docx` can't be read, ask for a PDF export. If `extract.py` reports a scanned PDF (no
      text), say so and ask for the source.
-   - Read `selected.md` in full; it is your only source.
+   - Read `selected.md` in full; it is your only source for teaching. Read `exams.md` too, if it exists
+     (see "Past exams" below).
 4. Split the material into 5–10 concepts in learning order. Keep this list to yourself.
 5. Send one message with:
    - for a returning learner, one line on what you are keeping from the profile, so they can correct it;
-   - two lines of plan: the topics, roughly how many steps, and that they can write `רמז` `דלג` `תשובה` `עצור`
+   - two lines of plan: the topics, roughly how many steps (and, with past exams, which concept they test most),
+     and that they can write `רמז` `דלג` `תשובה` `עצור`
      or just ask in their own words for "יותר ציורים", "יותר הסבר", "עוד תרגול", "לאט יותר";
    - the big-picture map: 3–5 lines plus a diagram;
    - one guess question ("ניחוש: לטעות עכשיו זה חלק מהשיטה"), ideally one that tempts the most likely trap.
@@ -139,6 +151,23 @@ settings they move are in `references/learner-profile.md` (section 4). In short:
   answers, and a source on every chunk. A learner who wants more explanation gets longer chunks and examples, not
   a lecture without questions.
 
+## Past exams
+
+Past exams are the best evidence of what this course tests and how. When `exams.md` exists:
+- **Weigh by them.** Spend more steps on the concepts the exams keep testing, and say so once in the plan
+  ("קיפאון הופיע בשלושה מתוך ארבעה מבחנים").
+- **Teach from the slides, test like the exam.** Explanations and their source tags still come from lectures and
+  practice; an exam question shows what to know, the slides show what is true. Mirror the exam's question style
+  (a dry run, "explain", "fix the code", "what is the difference in cost").
+- **End a concept with the real question.** When an exam has a question on the concept, ask it as the concept's
+  last question, tagged with its source ("מבחן 2024 מועד א, שאלה 1א"), before revealing anything, and climb the
+  hint ladder as usual.
+- **Solutions.** If a solution file exists, use it to check the learner's answer and at the ladder's last rung,
+  never before. Without one, derive the answer from the slides and say that it is not the official solution.
+- **Exam simulation.** "תבחן אותי כמו במבחן" in quiz-only mode means real past questions on the chosen topics, one
+  at a time with their original points, mixed across topics, and at the end a score and the weakest topic.
+- Never invent an exam question or attribute a question you wrote to a real exam.
+
 ## Close
 
 Close when every concept is done, when the learner writes `עצור`, or after `session_length` exchanges (default 15):
@@ -167,8 +196,8 @@ the learner can't recall.
 ## Quiz-only mode
 
 If the learner says "תבחן אותי" (or "תבחני", "בחן אותי") and doesn't want new material, skip the chunks and ask
-questions using the hint ladder, about 12 by default or `session_length` from the profile. Details in
-`references/socratic-protocol.md`.
+questions using the hint ladder, about 12 by default or `session_length` from the profile. With past exams, prefer
+their real questions (see "Past exams"). Details in `references/socratic-protocol.md`.
 
 ## Extras (only when asked)
 

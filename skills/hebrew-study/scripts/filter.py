@@ -3,7 +3,15 @@
 
 Usage:
   filter.py --cache-dir .study-cache --topics "תהליך" "Thread" [--files 1-3] [--terms-file terms.json]
-            [--out selection.json] [--dump-out selected.md] [--min-score 0.2] [--context 1]
+            [--roles lecture practice summary] [--out selection.json] [--dump-out selected.md]
+            [--min-score 0.2] [--context 1]
+  filter.py --cache-dir .study-cache --list
+
+Every source gets a role from its filename and folder names: lecture (הרצאה, מצגת, lecture, slides),
+practice (תרגול, תרגיל, exercise, homework), exam (מבחן, בחינה, מועד, בוחן, exam, midterm, quiz), summary
+(סיכום, summary, notes) or doc, plus a solution flag (פתרון, solution). Labels follow the role:
+"מצגת 3", "תרגול 2", "מבחן 2023 מועד א", "פתרון מבחן 2023 מועד א". --roles keeps only some roles, so the
+teaching material and the past exams can be selected separately. --list prints the course map and exits.
 
 --files picks sources by the number in their filename ("מצגות 1-3" -> "1-3" matches lecture-1.pptx ...
 lecture-3.pptx), falling back to position in natural order when filenames carry no number, or by a name
@@ -37,6 +45,46 @@ def file_number(name):
     return int(nums[0]) if nums else None
 
 
+ROLE_PATTERNS = [
+    ("exam", r"מבחן|מבחנים|בחינה|בחינות|מועד|בוחן|exam|moed|midterm|final|quiz"),
+    ("practice", r"תרגול|תרגולים|תרגיל|תרגילים|תרגולת|tirgul|targil|exercise|recitation|homework|\bhw|\bex\d|\bps\d|problem.?set"),
+    ("summary", r"סיכום|סיכומים|summary|summaries|\bnotes|cheat"),
+    ("lecture", r"הרצאה|הרצאות|מצגת|מצגות|lecture|\blec|slides"),
+]
+SOLUTION = r"פתרון|פתרונות|solution|\bsol\b|answers|תשובות"
+MOED = {"a": "א", "b": "ב", "c": "ג", "א": "א", "ב": "ב", "ג": "ג"}
+
+
+def detect_role(path, basename, unit_label):
+    """Role from the filename first, then from up to two parent folder names."""
+    parts = [os.path.splitext(basename)[0]]
+    if path:
+        parent = os.path.dirname(path)
+        for _ in range(2):
+            parent, name = os.path.split(parent)
+            if name:
+                parts.append(name)
+    solution = any(re.search(SOLUTION, p, re.IGNORECASE) for p in parts)
+    for p in parts:
+        for role, pat in ROLE_PATTERNS:
+            if re.search(pat, p, re.IGNORECASE):
+                return role, solution
+    return ("lecture" if unit_label == "שקף" else "doc"), solution
+
+
+def exam_label(basename):
+    stem = os.path.splitext(basename)[0]
+    year = re.search(r"(?<!\d)(19|20)\d{2}(?!\d)", stem)
+    moed = re.search(r"(?:מועד|moed)[\s_\-]*([אבגabc])(?![a-z])", stem, re.IGNORECASE) or \
+        (re.search(r"(?<=\d)[\s_\-]*([abcאבג])(?![a-z])", stem[year.end():] if year else "", re.IGNORECASE) if year else None)
+    bits = ["מבחן"]
+    if year:
+        bits.append(year.group(0))
+    if moed:
+        bits.append("מועד " + MOED[moed.group(1).lower()])
+    return " ".join(bits) if len(bits) > 1 else None
+
+
 def load_sources(cache_dir):
     files = sorted(glob.glob(os.path.join(cache_dir, "*.json")))
     srcs = []
@@ -52,10 +100,22 @@ def load_sources(cache_dir):
         d["_idx"] = i
         d["_id"] = f"p{i}"
         d["_num"] = file_number(d["basename"])
-        kind_label = "מצגת" if d["unit_label"] == "שקף" else "מסמך"
-        # Label by the number in the filename when there is one (that is how the learner refers to it),
-        # else by position. Claude may still rename labels in content.json to the learner's own words.
-        d["_label"] = f"{kind_label} {d['_num'] if d['_num'] is not None else i}"
+        d["_role"], d["_solution"] = detect_role(d.get("source"), d["basename"], d["unit_label"])
+        # Label by role and by the number in the filename when there is one (that is how the learner
+        # refers to it), else by position. Claude may still rename labels to the learner's own words.
+        num = d["_num"] if d["_num"] is not None else i
+        if d["_role"] == "exam":
+            label = exam_label(d["basename"]) or f"מבחן {num}"
+        else:
+            kind = {"practice": "תרגול", "summary": "סיכום", "lecture": "מצגת"}.get(
+                d["_role"], "מצגת" if d["unit_label"] == "שקף" else "מסמך")
+            label = f"{kind} {num}"
+        d["_label"] = ("פתרון " if d["_solution"] else "") + label
+    seen = {}
+    for d in srcs:  # keep labels unique, so every citation points at one file
+        seen[d["_label"]] = seen.get(d["_label"], 0) + 1
+        if seen[d["_label"]] > 1:
+            d["_label"] += f" ({seen[d['_label']]})"
     return srcs
 
 
@@ -147,8 +207,11 @@ def score_unit(unit, terms):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cache-dir", default=".study-cache")
-    ap.add_argument("--topics", nargs="+", required=True)
+    ap.add_argument("--topics", nargs="+", default=None)
     ap.add_argument("--files", default=None)
+    ap.add_argument("--roles", nargs="+", default=None, choices=["lecture", "practice", "summary", "exam", "doc"],
+                    help="keep only sources with these roles (default: all)")
+    ap.add_argument("--list", action="store_true", help="print the course map (role, label, file) and exit")
     ap.add_argument("--terms-file", default=None)
     ap.add_argument("--out", default="selection.json")
     ap.add_argument("--dump-out", default="selected.md")
@@ -160,6 +223,23 @@ def main():
     if not srcs:
         print(f"no extracted files in {args.cache_dir}; run extract.py first", file=sys.stderr)
         sys.exit(1)
+    if args.list:
+        order = ["lecture", "practice", "summary", "exam", "doc"]
+        print("course map:")
+        for role in order:
+            group = [s for s in srcs if s["_role"] == role]
+            if group:
+                print(f"  {role} ({len(group)}):")
+                for s in group:
+                    print(f"    {s['_label']:<28} {s['basename']}  [{len(s['units'])} {s['unit_label']}]")
+        return
+    if not args.topics:
+        ap.error("--topics is required unless --list is given")
+    if args.roles:
+        srcs = [s for s in srcs if s["_role"] in args.roles]
+        if not srcs:
+            print(f"no sources with role(s) {', '.join(args.roles)}; run with --list to see the roles", file=sys.stderr)
+            sys.exit(3)
     chosen = pick_files(srcs, args.files)
     if not chosen:
         print(f"--files {args.files!r} matched nothing. Available:", file=sys.stderr)
@@ -226,6 +306,7 @@ def main():
 
     sel = {"topics": args.topics,
            "sources": [{"id": s["_id"], "label": s["_label"], "file": s["basename"], "unit_label": s["unit_label"],
+                        "role": s["_role"], "solution": s["_solution"],
                         "total_units": len(s["units"]), "path": s.get("source")} for s in chosen],
            "units": units_out, "coverage": coverage, "threshold": round(threshold, 3)}
     with open(args.out, "w", encoding="utf-8") as f:
